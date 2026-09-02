@@ -1,0 +1,31 @@
+export interface Company {
+  id: string;
+  name: string;
+  legal_name?: string | null;
+  business_type?: string | null;
+  industry?: string | null;
+  address_line1?: string | null;
+  address_line2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  country?: string | null;
+  pincode?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  website?: string | null;
+  gstin?: string | null;
+  pan?: string | null;
+  cin?: string | null;
+  bank_name?: string | null;
+  bank_branch?: string | null;
+  account_number?: string | null;
+  ifsc_code?: string | null;
+  upi_id?: string | null;
+  currency?: string | null;
+  currency_symbol?: string | null;
+  logo_path?: string | null;
+  settings?: any;
+  financial_year_start?: string | null;
+  invoice_prefix?: string | null;
+  quotation_prefix?: string | null;
+}

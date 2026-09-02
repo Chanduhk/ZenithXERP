@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zenithx-erp"
+version = "1.0.0"
+description = "Commercial-grade ERP desktop application for Indian SMEs"
+readme = "README.md"
+license = {text = "Proprietary"}
+requires-python = ">=3.10"
+authors = [
+    {name = "ZenithX ERP"},
+]
+keywords = ["erp", "desktop", "billing", "gst", "accounting"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3.10",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+dependencies = [
+    "SQLAlchemy==2.0.36",
+    "alembic==1.14.1",
+    "python-dotenv==1.0.1",
+    "bcrypt==4.2.1",
+    "PyJWT==2.10.1",
+    "reportlab==4.2.5",
+    "uuid6==2024.7.10",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.4",
+    "mypy>=1.0",
+    "ruff>=0.5.0",
+]
+packaging = [
+    "pyinstaller>=6.0",
+]
+
+[project.scripts]
+zenithx-erp = "main:main"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+# ----- Pytest -----
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --strict-markers"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks integration tests",
+]
+
+# ----- Ruff (Linter) -----
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "C4"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+# ----- MyPy -----
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+check_untyped_defs = true

@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #2563eb; /* blue-600 */
+  --color-secondary: #0f172a; /* slate-900 */
+  --color-accent: #2563eb; /* blue-600 */
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f5f7fa; /* Light enterprise background */
+  color: #0f172a; /* readable dark text */
+}
+
+@media print {
+  body {
+    background-color: white !important;
+  }
+  
+  /* Hide application shell elements */
+  aside, 
+  header,
+  .print-hidden {
+    display: none !important;
+  }
+  
+  /* Reset layout constraints to use full page */
+  main,
+  #root,
+  .overflow-hidden,
+  .overflow-y-auto,
+  .overflow-auto,
+  .h-screen,
+  .min-h-screen {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  
+  /* Remove layout padding for print */
+  main > div {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  
+  /* Force tables and cards to avoid page breaks inside if possible */
+  table, 
+  .card,
+  tr,
+  td,
+  th {
+    page-break-inside: avoid;
+  }
+  
+  /* Make sure charts don't overflow horizontally */
+  .recharts-wrapper {
+    max-width: 100% !important;
+  }
+}

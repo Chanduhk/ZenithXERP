@@ -1,0 +1,102 @@
+# ============================================================
+# ZenithX ERP — .gitignore
+# ============================================================
+
+# ----- Python -----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+*.manifest
+*.spec
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ----- Virtual Environments -----
+.venv/
+venv/
+ENV/
+env/
+
+# ----- Environment Variables & Secrets -----
+.env
+.env.*
+!.env.example
+
+# ----- Node & Frontend -----
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+
+# ----- Database & Runtime Storage -----
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.db.bak*
+*.sqlite-wal
+*.sqlite-shm
+database/*.db
+data/
+
+# ----- Application Runtime Data -----
+uploads/
+documents/
+drafts/
+exports/
+logos/
+settings/
+backups/
+temp/
+cache/
+
+# ----- Logs -----
+logs/
+*.log
+
+# ----- Testing & Type Checking -----
+.pytest_cache/
+.mypy_cache/
+.pytype/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# ----- Alembic -----
+app/database/migrations/versions/__pycache__/
+
+# ----- PDF / ReportLab Temp -----
+*.pdf.tmp
+
+# ----- IDE & Editor Metadata -----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+*.sublime-project
+*.sublime-workspace
+
+# ----- OS Artifacts -----
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
+$RECYCLE.BIN/
+
+# ----- Agent Workspace & Scratchpad -----
+.agents/
+scratch/
+phase_*.md

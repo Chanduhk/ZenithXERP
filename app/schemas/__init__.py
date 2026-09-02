@@ -1,0 +1,3 @@
+"""
+ZenithX ERP — Schemas
+"""
