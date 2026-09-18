@@ -114,13 +114,13 @@ export function TrendCandlestick({ data }: Props) {
   };
 
   return (
-    <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col h-96">
+    <div className="bg-white dark:bg-[#111827] p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col h-96">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-4 flex-shrink-0">
-        <h3 className="text-lg font-medium text-slate-800">Trend Analytics</h3>
+        <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200">Trend Analytics</h3>
         
         <div className="flex gap-2">
           <select 
-            className="text-sm border-slate-200 rounded-md shadow-sm bg-slate-50 focus:ring-blue-500 focus:border-blue-500 py-1"
+            className="text-sm border-slate-200 dark:border-slate-800 rounded-md shadow-sm bg-slate-50 dark:bg-slate-800/50 focus:ring-blue-500 focus:border-blue-500 py-1"
             value={type}
             onChange={(e) => setType(e.target.value as 'sales' | 'purchase')}
           >
@@ -129,7 +129,7 @@ export function TrendCandlestick({ data }: Props) {
           </select>
           
           <select 
-            className="text-sm border-slate-200 rounded-md shadow-sm bg-slate-50 focus:ring-blue-500 focus:border-blue-500 py-1"
+            className="text-sm border-slate-200 dark:border-slate-800 rounded-md shadow-sm bg-slate-50 dark:bg-slate-800/50 focus:ring-blue-500 focus:border-blue-500 py-1"
             value={period}
             onChange={(e) => setPeriod(e.target.value as Period)}
           >

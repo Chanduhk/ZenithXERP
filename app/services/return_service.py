@@ -95,7 +95,10 @@ class SalesReturnService:
         )
         return_date = data.get("return_date") or date.today()
 
+        import uuid
+        sr_id = str(uuid.uuid4())
         sr = SalesReturn(
+            id=sr_id,
             company_id=company_id,
             customer_id=customer_id,
             invoice_id=invoice_id,
@@ -123,6 +126,8 @@ class SalesReturnService:
 
             sr.items.append(
                 SalesReturnItem(
+                    id=str(uuid.uuid4()),
+                    sales_return_id=sr_id,
                     company_id=company_id,
                     product_id=product_id,
                     quantity=qty,
@@ -193,13 +198,16 @@ class SalesReturnService:
                 )
 
         new_return = self._build_return_object(company_id, data, preview=False)
-        saved = self._repo.flush_and_commit(new_return)
+        try:
+            saved = self._repo.add_and_flush(new_return)
 
-        # Stock adjustment: customer returns goods → stock goes UP (+1)
-        self._adjust_stock(saved, direction=1)
-        self._repo.commit()
-
-        return self._repo.get_with_details(saved.id)
+            # Stock adjustment: customer returns goods → stock goes UP (+1)
+            self._adjust_stock(saved, direction=1)
+            self._repo.commit()
+            return self._repo.get_with_details(saved.id)
+        except Exception:
+            self._repo.rollback()
+            raise
 
     # ── Cancel ────────────────────────────────────────────────────────────
 
@@ -337,7 +345,10 @@ class VendorReturnService:
         )
         return_date = data.get("return_date") or date.today()
 
+        import uuid
+        vr_id = str(uuid.uuid4())
         vr = VendorReturn(
+            id=vr_id,
             company_id=company_id,
             vendor_id=vendor_id,
             vendor_bill_id=vendor_bill_id,
@@ -371,6 +382,8 @@ class VendorReturnService:
 
             vr.items.append(
                 VendorReturnItem(
+                    id=str(uuid.uuid4()),
+                    vendor_return_id=vr_id,
                     company_id=company_id,
                     product_id=product_id,
                     quantity=qty,
@@ -440,13 +453,16 @@ class VendorReturnService:
                 )
 
         new_return = self._build_return_object(company_id, data, preview=False)
-        saved = self._repo.flush_and_commit(new_return)
+        try:
+            saved = self._repo.add_and_flush(new_return)
 
-        # Stock adjustment: company returns goods to vendor → stock goes DOWN (−1)
-        self._adjust_stock(saved, direction=-1)
-        self._repo.commit()
-
-        return self._repo.get_with_details(saved.id)
+            # Stock adjustment: company returns goods to vendor → stock goes DOWN (−1)
+            self._adjust_stock(saved, direction=-1)
+            self._repo.commit()
+            return self._repo.get_with_details(saved.id)
+        except Exception:
+            self._repo.rollback()
+            raise
 
     # ── Cancel ────────────────────────────────────────────────────────────
 

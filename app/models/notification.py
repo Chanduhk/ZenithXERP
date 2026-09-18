@@ -22,7 +22,7 @@ class Notification(BaseEntity):
     __tablename__ = "notifications"
 
     user_id: Mapped[str] = mapped_column(
-        String(36), ForeignKey("users.id"), nullable=False, index=True,
+        String(36), ForeignKey("api_users.id"), nullable=False, index=True,
     )
     title: Mapped[str] = mapped_column(
         String(255), nullable=False,
@@ -55,6 +55,18 @@ class Notification(BaseEntity):
     priority: Mapped[int] = mapped_column(
         Integer, default=2, server_default="2", nullable=False,
         comment="0=critical, 1=high, 2=normal, 3=low",
+    )
+    entity_type: Mapped[Optional[str]] = mapped_column(
+        String(30), nullable=True,
+        comment="Related entity type: invoice, quotation, product, etc.",
+    )
+    entity_id: Mapped[Optional[str]] = mapped_column(
+        String(36), nullable=True,
+        comment="ID of the related entity for deep navigation",
+    )
+    severity: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="info",
+        comment="info, success, warning, error, critical",
     )
 
     def __repr__(self) -> str:

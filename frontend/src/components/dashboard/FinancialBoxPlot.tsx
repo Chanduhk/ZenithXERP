@@ -90,8 +90,8 @@ export function FinancialBoxPlot({ data }: Props) {
   };
 
   return (
-    <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col h-96">
-      <h3 className="text-lg font-medium text-slate-800 mb-4 flex-shrink-0">Daily Financial Distribution</h3>
+    <div className="bg-white dark:bg-[#111827] p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col h-96">
+      <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-4 flex-shrink-0">Daily Financial Distribution</h3>
       <div className="flex-1 w-full min-h-0 relative">
         {data.daily_distributions.revenue.length === 0 ? (
            <div className="flex items-center justify-center h-full text-slate-400 italic">

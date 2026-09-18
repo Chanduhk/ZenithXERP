@@ -79,7 +79,6 @@ class AppSettings:
     JWT_SECRET: str = ""
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRY_MINUTES: int = 60
-    JWT_REFRESH_EXPIRY_DAYS: int = 30
     BCRYPT_ROUNDS: int = 12
     SESSION_TIMEOUT_MINUTES: int = 30
 
@@ -94,6 +93,7 @@ class AppSettings:
     AUTO_BACKUP_INTERVAL_HOURS: int = 24
     SYNC_ENABLED: bool = False
     PLUGIN_DIR: str = ""
+    FRONTEND_BASE_URL: str = "http://localhost:5173"
 
     # ── Derived (not from env) ──────────────────────────────────────────
     _jwt_secret_generated: bool = field(default=False, repr=False, compare=False)
@@ -143,7 +143,6 @@ class AppSettings:
             JWT_SECRET=jwt_secret,
             JWT_ALGORITHM=_env("JWT_ALGORITHM", "HS256"),
             JWT_EXPIRY_MINUTES=_env_int("JWT_EXPIRY_MINUTES", 60),
-            JWT_REFRESH_EXPIRY_DAYS=_env_int("JWT_REFRESH_EXPIRY_DAYS", 30),
             BCRYPT_ROUNDS=_env_int("BCRYPT_ROUNDS", 12),
             SESSION_TIMEOUT_MINUTES=_env_int("SESSION_TIMEOUT_MINUTES", 30),
             # Logging
@@ -156,6 +155,7 @@ class AppSettings:
             AUTO_BACKUP_INTERVAL_HOURS=_env_int("AUTO_BACKUP_INTERVAL_HOURS", 24),
             SYNC_ENABLED=_env_bool("SYNC_ENABLED", False),
             PLUGIN_DIR=_env("PLUGIN_DIR", ""),
+            FRONTEND_BASE_URL=_env("FRONTEND_BASE_URL", "http://localhost:5173"),
             # Internal
             _jwt_secret_generated=jwt_generated,
         )

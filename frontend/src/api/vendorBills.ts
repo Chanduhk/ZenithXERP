@@ -48,24 +48,4 @@ export const vendorBillsApi = {
     return response.data;
   },
 
-  downloadPdf: async (id: string, billNumber: string): Promise<void> => {
-    const response = await apiClient.get(`/vendor-bills/${id}/pdf`, {
-      responseType: 'blob'
-    });
-    const url = window.URL.createObjectURL(new Blob([response.data]));
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `VendorBill_${billNumber}.pdf`);
-    document.body.appendChild(link);
-    link.click();
-    link.parentNode?.removeChild(link);
-    window.URL.revokeObjectURL(url);
-  },
-
-  getPdf: async (id: string): Promise<Blob> => {
-    const response = await apiClient.get(`/vendor-bills/${id}/pdf`, {
-      responseType: 'blob'
-    });
-    return new Blob([response.data], { type: 'application/pdf' });
-  }
 };

@@ -17,9 +17,9 @@ export function FinancialPieChart({ data }: Props) {
   ].filter(item => item.value > 0);
 
   return (
-    <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col md:flex-row gap-6 h-96">
+    <div className="bg-white dark:bg-[#111827] p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col md:flex-row gap-6 h-96">
       <div className="flex-1 flex flex-col min-w-0">
-        <h3 className="text-lg font-medium text-slate-800 mb-4 flex-shrink-0">Financial Distribution</h3>
+        <h3 className="text-lg font-medium text-slate-800 dark:text-slate-200 mb-4 flex-shrink-0">Financial Distribution</h3>
         <div className="flex-1 w-full min-h-0 relative">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
@@ -55,12 +55,12 @@ export function FinancialPieChart({ data }: Props) {
           {data.low_stock_items && data.low_stock_items.length > 0 ? (
             data.low_stock_items.map((item, i) => (
               <div key={i} className="flex justify-between items-center text-sm p-2 bg-rose-50 rounded-md border border-rose-100">
-                <span className="font-medium text-slate-700 truncate mr-2" title={item.name}>{item.name}</span>
-                <span className="text-rose-600 font-bold bg-white px-2 py-0.5 rounded shadow-sm">{item.stock}</span>
+                <span className="font-medium text-slate-700 dark:text-slate-300 truncate mr-2" title={item.name}>{item.name}</span>
+                <span className="text-rose-600 font-bold bg-white dark:bg-[#111827] px-2 py-0.5 rounded shadow-sm">{item.stock}</span>
               </div>
             ))
           ) : (
-            <div className="text-sm text-slate-500 italic p-4 text-center bg-slate-50 rounded-lg">
+            <div className="text-sm text-slate-500 dark:text-slate-400 italic p-4 text-center bg-slate-50 dark:bg-slate-800/50 rounded-lg">
               Stock levels are healthy.
             </div>
           )}

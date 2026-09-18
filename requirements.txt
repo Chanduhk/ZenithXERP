@@ -14,14 +14,17 @@ python-dotenv==1.0.1
 # ----- Security -----
 bcrypt==4.2.1
 PyJWT==2.10.1
+cryptography>=42.0.0
 
 # ----- PDF Generation -----
 reportlab==4.2.5
+playwright==1.42.0
 PyPDF2==3.0.1
 
 # ----- Utilities -----
 pydantic==2.10.6
 uuid6==2024.7.10
+openpyxl==3.1.2
 
 # ----- Testing -----
 pytest==8.3.4

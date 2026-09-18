@@ -76,13 +76,11 @@ class SalesReturnRepository(BaseRepository[SalesReturn]):
         )
         return list(self._session.execute(stmt).unique().scalars().all())
 
-    def flush_and_commit(self, entity: SalesReturn) -> SalesReturn:
-        """Persist entity with flush then commit, rolling back on error."""
+    def add_and_flush(self, entity: SalesReturn) -> SalesReturn:
+        """Persist entity with flush without committing to allow atomicity."""
         try:
             self._session.add(entity)
             self._session.flush()
-            self._session.commit()
-            self._session.refresh(entity)
         except Exception:
             self._session.rollback()
             raise
@@ -153,13 +151,11 @@ class VendorReturnRepository(BaseRepository[VendorReturn]):
         )
         return list(self._session.execute(stmt).unique().scalars().all())
 
-    def flush_and_commit(self, entity: VendorReturn) -> VendorReturn:
-        """Persist entity with flush then commit, rolling back on error."""
+    def add_and_flush(self, entity: VendorReturn) -> VendorReturn:
+        """Persist entity with flush without committing to allow atomicity."""
         try:
             self._session.add(entity)
             self._session.flush()
-            self._session.commit()
-            self._session.refresh(entity)
         except Exception:
             self._session.rollback()
             raise

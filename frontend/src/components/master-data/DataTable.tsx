@@ -41,7 +41,7 @@ export function DataTable<T>({
       {/* Toolbar */}
       <div className="flex items-center justify-between">
         <div className="relative w-full max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 dark:text-gray-500 dark:text-gray-400 dark:text-gray-500" />
           <Input
             placeholder="Search..."
             value={search}
@@ -52,9 +52,9 @@ export function DataTable<T>({
       </div>
 
       {/* Table */}
-      <div className="rounded-md border bg-white border-gray-200 overflow-x-auto shadow-sm">
+      <div className="rounded-md border bg-white dark:bg-[#111827] dark:bg-[#111827] border-gray-200 dark:border-slate-800 overflow-x-auto shadow-sm">
         <table className="w-full text-sm text-left">
-          <thead className="bg-gray-50 text-gray-600 font-medium border-b border-gray-200">
+          <thead className="bg-gray-50 dark:bg-slate-800/50 text-gray-600 dark:text-gray-300 font-medium border-b border-gray-200 dark:border-slate-800">
             <tr>
               {columns.map((col) => (
                 <th key={col.key} className="px-4 py-3 whitespace-nowrap">
@@ -64,11 +64,11 @@ export function DataTable<T>({
               {actions && <th className="px-4 py-3 text-right">Actions</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-gray-100 dark:divide-slate-800 text-gray-700 dark:text-gray-300">
             {isLoading ? (
               <tr>
                 <td colSpan={columns.length + (actions ? 1 : 0)} className="h-32 text-center">
-                  <div className="flex items-center justify-center text-gray-500">
+                  <div className="flex items-center justify-center text-gray-500 dark:text-gray-400 dark:text-gray-500">
                     <Loader2 className="h-6 w-6 animate-spin mr-2" />
                     Loading data...
                   </div>
@@ -76,7 +76,7 @@ export function DataTable<T>({
               </tr>
             ) : data.length === 0 ? (
               <tr>
-                <td colSpan={columns.length + (actions ? 1 : 0)} className="h-32 text-center text-gray-500">
+                <td colSpan={columns.length + (actions ? 1 : 0)} className="h-32 text-center text-gray-500 dark:text-gray-400 dark:text-gray-500">
                   No records found.
                 </td>
               </tr>
@@ -84,7 +84,7 @@ export function DataTable<T>({
               data.map((item) => (
                 <tr
                   key={keyExtractor(item)}
-                  className={`hover:bg-gray-50 transition-colors ${
+                  className={`hover:bg-gray-50 dark:bg-slate-800/50 dark:hover:bg-slate-800/50 transition-colors ${
                     onRowClick ? 'cursor-pointer' : ''
                   }`}
                   onClick={() => onRowClick && onRowClick(item)}
@@ -111,7 +111,7 @@ export function DataTable<T>({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between text-sm text-gray-500">
+        <div className="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500">
           <div>
             Page {page} of {totalPages}
           </div>

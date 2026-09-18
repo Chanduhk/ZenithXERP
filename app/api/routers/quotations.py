@@ -1,8 +1,5 @@
 from fastapi import APIRouter, Depends, Query, HTTPException, status
-from fastapi.responses import FileResponse
-from starlette.background import BackgroundTask
 from typing import Annotated, Optional, List
-import os
 
 from app.api.dependencies import get_company_context, get_container
 from app.core.di_container import DIContainer
@@ -102,38 +99,6 @@ def preview_quotation(
     except EntityNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
 
-@router.post("/preview-pdf", response_class=FileResponse)
-def preview_quotation_pdf(
-    data: QuotationCreate,
-    company_id: Annotated[str, Depends(get_company_context)],
-    container: Annotated[DIContainer, Depends(get_container)]
-):
-    """Generate and return a temporary PDF preview without saving it to the database."""
-    service = container.resolve(QuotationService)
-    try:
-        quotation = service.build_preview_quotation(company_id, data.model_dump(exclude_unset=True))
-        
-        # We need to temporarily save a PDF and return it.
-        # Let's use service._render_simple_pdf to create a temporary PDF.
-        from app.config.app_config import AppConfig
-        import os
-        from starlette.background import BackgroundTask
-        
-        path = AppConfig.get_instance().paths.documents_dir / "quotations" / f"Quotation_Preview.pdf"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        service._render_simple_pdf(quotation, path)
-        
-        return FileResponse(
-            path=path,
-            media_type="application/pdf",
-            filename=f"quotation_preview.pdf",
-            background=BackgroundTask(os.remove, path)
-        )
-    except ValidationError as e:
-        raise HTTPException(status_code=422, detail=str(e))
-    except EntityNotFoundError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
 @router.put("/{quotation_id}", response_model=QuotationDetailResponse)
 def update_quotation(
     quotation_id: str,
@@ -210,39 +175,6 @@ def duplicate_quotation(
     except IntegrityError as e:
         raise HTTPException(status_code=409, detail=str(e))
 
-@router.get("/{quotation_id}/pdf", response_class=FileResponse)
-def get_quotation_pdf(
-    quotation_id: str,
-    company_id: Annotated[str, Depends(get_company_context)],
-    container: Annotated[DIContainer, Depends(get_container)]
-):
-    """
-    Generate and download the quotation PDF.
-    """
-    quotation_service = container.resolve(QuotationService)
-    
-    try:
-        quotation = quotation_service.get_quotation_details(quotation_id)
-    except EntityNotFoundError:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Quotation not found: {quotation_id}"
-        )
-        
-    if quotation.company_id != company_id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You don't have access to this quotation."
-        )
-
-    pdf_path = quotation_service.export_pdf(quotation_id)
-    
-    return FileResponse(
-        path=pdf_path,
-        media_type="application/pdf",
-        filename=f"quotation_{quotation.document_number.replace('/', '_')}.pdf",
-        background=BackgroundTask(os.remove, pdf_path)
-    )
 
 @router.post("/{quotation_id}/convert-to-invoice", response_model=InvoiceDetailResponse, status_code=status.HTTP_201_CREATED)
 def convert_to_invoice(
@@ -277,3 +209,86 @@ def convert_to_invoice(
         raise HTTPException(status_code=422, detail=str(e))
     except EntityNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+@router.get("/{quotation_id}/pdf")
+async def generate_quotation_pdf(
+    quotation_id: str,
+    company_id: Annotated[str, Depends(get_company_context)],
+    container: Annotated[DIContainer, Depends(get_container)]
+):
+    """
+    Generate an A4 PDF for a quotation using the canonical React template.
+    """
+    from fastapi.responses import Response
+    from app.services.pdf_render_service import PDFRenderService
+    from app.config.app_config import AppConfig
+    
+    quotation_service = container.resolve(QuotationService)
+    pdf_render_service = container.resolve(PDFRenderService)
+    settings = AppConfig.get_instance().settings
+    
+    try:
+        quotation = quotation_service.get_quotation_details(quotation_id)
+        if quotation.company_id != company_id:
+            raise EntityNotFoundError("Quotation", quotation_id)
+    except EntityNotFoundError:
+        raise HTTPException(status_code=404, detail="Quotation not found")
+        
+    # Generate ONE-TIME render token
+    token = pdf_render_service.create_render_token("quotation", quotation_id, company_id)
+    
+    # Construct isolated print URL
+    frontend_url = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/print/quotation/{quotation_id}?render_token={token}"
+    
+    try:
+        pdf_bytes = await pdf_render_service.generate_pdf(frontend_url)
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="Quotation_{quotation.document_number}.pdf"'
+            }
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/{quotation_id}/share-link")
+def create_quotation_share_link(
+    quotation_id: str,
+    company_id: Annotated[str, Depends(get_company_context)],
+    container: Annotated[DIContainer, Depends(get_container)],
+):
+    """
+    Generate a secure, time-limited share link for a quotation.
+    The link allows public access to the quotation PDF without authentication.
+    """
+    from app.services.pdf_render_service import PDFRenderService
+    from app.config.app_config import AppConfig
+    from datetime import datetime, timezone, timedelta
+
+    quotation_service = container.resolve(QuotationService)
+    pdf_render_service = container.resolve(PDFRenderService)
+    settings = AppConfig.get_instance().settings
+
+    try:
+        quotation = quotation_service.get_quotation_details(quotation_id)
+        if quotation.company_id != company_id:
+            raise EntityNotFoundError("Quotation", quotation_id)
+    except EntityNotFoundError:
+        raise HTTPException(status_code=404, detail="Quotation not found")
+
+    share_token = pdf_render_service.create_share_token("quotation", quotation_id, company_id)
+
+    # Use the backend URL for the share link (API serves the PDF)
+    base_url = str(settings.FRONTEND_BASE_URL).rstrip("/")
+    # Derive API base from the backend (port 8000 by default)
+    api_base = base_url.replace(":5173", ":8000").replace(":5174", ":8000").replace(":5175", ":8000")
+    share_url = f"{api_base}/api/v1/share/{share_token}"
+
+    expires_at = datetime.now(timezone.utc) + timedelta(days=pdf_render_service.SHARE_TOKEN_EXPIRY_DAYS)
+
+    return {
+        "share_url": share_url,
+        "expires_at": expires_at.isoformat(),
+    }

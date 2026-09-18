@@ -159,12 +159,12 @@ export default function SalesReturnFormPage() {
     <div className="max-w-5xl mx-auto space-y-6 pb-12">
       <div className="flex items-center gap-4">
         <Button variant="outline" onClick={() => navigate('/app/sales-returns')} className="p-2">
-          <ArrowLeft className="w-5 h-5 text-gray-500" />
+          <ArrowLeft className="w-5 h-5 text-gray-500 dark:text-gray-400 dark:text-gray-500" />
         </Button>
-        <h1 className="text-2xl font-bold text-gray-900">New Sales Return</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">New Sales Return</h1>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-6">
+      <div className="bg-white dark:bg-[#111827] rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 p-6 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <div className="space-y-2">
             <Label htmlFor="customer">Customer <span className="text-red-500">*</span></Label>
@@ -172,7 +172,7 @@ export default function SalesReturnFormPage() {
               id="customer"
               value={selectedCustomerId}
               onChange={(e) => handleCustomerChange(e.target.value)}
-              className="w-full border border-gray-300 rounded-md shadow-sm focus:ring-brand-500 focus:border-brand-500 sm:text-sm px-3 py-2"
+              className="w-full border border-gray-300 dark:border-slate-700 rounded-md shadow-sm focus:ring-brand-500 focus:border-brand-500 sm:text-sm px-3 py-2"
             >
               <option value="">Select Customer</option>
               {customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -186,7 +186,7 @@ export default function SalesReturnFormPage() {
               value={selectedInvoiceId}
               onChange={(e) => handleInvoiceChange(e.target.value)}
               disabled={!selectedCustomerId}
-              className="w-full border border-gray-300 rounded-md shadow-sm focus:ring-brand-500 focus:border-brand-500 sm:text-sm px-3 py-2 disabled:bg-gray-100"
+              className="w-full border border-gray-300 dark:border-slate-700 rounded-md shadow-sm focus:ring-brand-500 focus:border-brand-500 sm:text-sm px-3 py-2 disabled:bg-gray-100"
             >
               <option value="">Select Invoice</option>
               {invoices.map(i => <option key={i.id} value={i.id}>{i.invoice_number}</option>)}
@@ -217,22 +217,22 @@ export default function SalesReturnFormPage() {
       </div>
 
       {selectedInvoiceId && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-lg font-bold text-gray-900">Return Items</h2>
+        <div className="bg-white dark:bg-[#111827] rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 overflow-hidden">
+          <div className="p-6 border-b border-gray-200 dark:border-slate-800">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">Return Items</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm whitespace-nowrap">
-              <thead className="bg-gray-50 border-b border-gray-200">
+              <thead className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-800">
                 <tr>
-                  <th className="px-6 py-3 font-semibold text-gray-900">Product</th>
-                  <th className="px-6 py-3 font-semibold text-gray-900 text-right">Invoice Qty</th>
-                  <th className="px-6 py-3 font-semibold text-gray-900 text-right">Return Qty</th>
-                  <th className="px-6 py-3 font-semibold text-gray-900 text-right">Rate</th>
-                  <th className="px-6 py-3 font-semibold text-gray-900 text-right">Tax %</th>
+                  <th className="px-6 py-3 font-semibold text-gray-900 dark:text-white">Product</th>
+                  <th className="px-6 py-3 font-semibold text-gray-900 dark:text-white text-right">Invoice Qty</th>
+                  <th className="px-6 py-3 font-semibold text-gray-900 dark:text-white text-right">Return Qty</th>
+                  <th className="px-6 py-3 font-semibold text-gray-900 dark:text-white text-right">Rate</th>
+                  <th className="px-6 py-3 font-semibold text-gray-900 dark:text-white text-right">Tax %</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-gray-200 dark:divide-slate-800">
                 {items.map((item, index) => (
                   <tr key={index}>
                     <td className="px-6 py-4">{item.product?.name || item.product_id}</td>
@@ -256,13 +256,13 @@ export default function SalesReturnFormPage() {
             </table>
           </div>
           
-          <div className="p-6 border-t border-gray-200">
+          <div className="p-6 border-t border-gray-200 dark:border-slate-800">
             <Label htmlFor="notes">Notes</Label>
             <textarea
               id="notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-brand-500 focus:ring-brand-500 sm:text-sm border p-2"
+              className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-brand-500 focus:ring-brand-500 sm:text-sm border p-2"
               rows={3}
             />
             
@@ -276,24 +276,24 @@ export default function SalesReturnFormPage() {
       )}
 
       {previewData && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="p-6 border-b border-gray-200 flex justify-between items-center">
-            <h2 className="text-lg font-bold text-gray-900">Preview Summary</h2>
+        <div className="bg-white dark:bg-[#111827] rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 overflow-hidden">
+          <div className="p-6 border-b border-gray-200 dark:border-slate-800 flex justify-between items-center">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">Preview Summary</h2>
             <div className="text-xl font-bold">Total: {previewData.total_amount?.toFixed(2)}</div>
           </div>
           
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm whitespace-nowrap">
-              <thead className="bg-gray-50 border-b border-gray-200">
+              <thead className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-200 dark:border-slate-800">
                 <tr>
-                  <th className="px-6 py-3 font-semibold text-gray-900">Product</th>
-                  <th className="px-6 py-3 font-semibold text-gray-900 text-right">Qty</th>
-                  <th className="px-6 py-3 font-semibold text-gray-900 text-right">Rate</th>
-                  <th className="px-6 py-3 font-semibold text-gray-900 text-right">Tax</th>
-                  <th className="px-6 py-3 font-semibold text-gray-900 text-right">Total</th>
+                  <th className="px-6 py-3 font-semibold text-gray-900 dark:text-white">Product</th>
+                  <th className="px-6 py-3 font-semibold text-gray-900 dark:text-white text-right">Qty</th>
+                  <th className="px-6 py-3 font-semibold text-gray-900 dark:text-white text-right">Rate</th>
+                  <th className="px-6 py-3 font-semibold text-gray-900 dark:text-white text-right">Tax</th>
+                  <th className="px-6 py-3 font-semibold text-gray-900 dark:text-white text-right">Total</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-gray-200 dark:divide-slate-800">
                 {previewData.items.map((item: any, idx: number) => (
                   <tr key={idx}>
                     <td className="px-6 py-4">{items.find(i => i.product_id === item.product_id)?.product?.name || item.product_id}</td>
@@ -306,7 +306,7 @@ export default function SalesReturnFormPage() {
               </tbody>
             </table>
           </div>
-          <div className="p-6 border-t border-gray-200 flex justify-end">
+          <div className="p-6 border-t border-gray-200 dark:border-slate-800 flex justify-end">
             <Button onClick={handleSubmit} disabled={loading}>
               {loading ? 'Saving...' : 'Submit Return'}
             </Button>

@@ -143,7 +143,7 @@ export const UnifiedAutocomplete = forwardRef<HTMLInputElement, UnifiedAutocompl
         <input
           ref={ref}
           type="text"
-          className="w-full h-8 px-2 text-sm border-0 border-r border-slate-200 bg-transparent focus:ring-2 focus:ring-blue-500 focus:z-10 focus:outline-none"
+          className="w-full h-8 px-2 text-sm border-0 border-r border-slate-200 dark:border-slate-800 bg-transparent focus:ring-2 focus:ring-blue-500 focus:z-10 focus:outline-none"
           value={value}
           onChange={(e) => {
             onChange(e.target.value);
@@ -169,15 +169,15 @@ export const UnifiedAutocomplete = forwardRef<HTMLInputElement, UnifiedAutocompl
               left: `${dropdownStyle.left}px`,
               width: `${dropdownStyle.width}px`,
             }}
-            className="absolute z-50 max-h-80 overflow-auto bg-white border border-slate-200 shadow-xl rounded-md py-1"
+            className="absolute z-50 max-h-80 overflow-auto bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-xl rounded-md py-1"
             role="listbox"
           >
             {filteredItems.length === 0 ? (
-              <li className="px-4 py-2 text-sm text-slate-500 text-center">No results found</li>
+              <li className="px-4 py-2 text-sm text-slate-500 dark:text-slate-400 text-center">No results found</li>
             ) : (
               <>
                 {filteredProducts.length > 0 && (
-                  <li className="px-3 py-1.5 text-xs font-bold text-slate-500 bg-slate-50 uppercase tracking-wider sticky top-0 border-b border-slate-100 z-10">
+                  <li className="px-3 py-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 uppercase tracking-wider sticky top-0 border-b border-slate-100 z-10">
                     Products
                   </li>
                 )}
@@ -190,18 +190,18 @@ export const UnifiedAutocomplete = forwardRef<HTMLInputElement, UnifiedAutocompl
                       role="option"
                       aria-selected={index === selectedIndex}
                       className={`px-3 py-2 border-b border-slate-100 cursor-pointer flex flex-col ${
-                        index === selectedIndex ? 'bg-blue-50' : 'hover:bg-slate-50'
+                        index === selectedIndex ? 'bg-blue-50' : 'hover:bg-slate-50 dark:bg-slate-800/50'
                       }`}
                       onClick={() => handleSelect(item)}
                       onMouseEnter={() => setSelectedIndex(index)}
                     >
                       <div className="flex justify-between items-start w-full">
-                        <span className="font-medium text-sm text-slate-800">{item.name}</span>
+                        <span className="font-medium text-sm text-slate-800 dark:text-slate-200">{item.name}</span>
                         <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-100 text-emerald-800 shrink-0 ml-2">
                           <Package size={10} className="mr-1" /> Product
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center text-xs text-slate-500 mt-1 gap-x-3 gap-y-1">
+                      <div className="flex flex-wrap items-center text-xs text-slate-500 dark:text-slate-400 mt-1 gap-x-3 gap-y-1">
                         {item.sku && <span><span className="font-medium">SKU:</span> {item.sku}</span>}
                         {item.hsn_code && <span><span className="font-medium">HSN:</span> {item.hsn_code}</span>}
                         <span><span className="font-medium">Rate:</span> ₹{item.price.toFixed(2)}</span>
@@ -218,7 +218,7 @@ export const UnifiedAutocomplete = forwardRef<HTMLInputElement, UnifiedAutocompl
                 })}
 
                 {filteredServices.length > 0 && (
-                  <li className="px-3 py-1.5 text-xs font-bold text-slate-500 bg-slate-50 uppercase tracking-wider sticky border-b border-t border-slate-100 z-10" style={{ top: filteredProducts.length > 0 ? '28px' : '0' }}>
+                  <li className="px-3 py-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 uppercase tracking-wider sticky border-b border-t border-slate-100 z-10" style={{ top: filteredProducts.length > 0 ? '28px' : '0' }}>
                     Services
                   </li>
                 )}
@@ -231,18 +231,18 @@ export const UnifiedAutocomplete = forwardRef<HTMLInputElement, UnifiedAutocompl
                       role="option"
                       aria-selected={index === selectedIndex}
                       className={`px-3 py-2 border-b border-slate-100 cursor-pointer flex flex-col ${
-                        index === selectedIndex ? 'bg-blue-50' : 'hover:bg-slate-50'
+                        index === selectedIndex ? 'bg-blue-50' : 'hover:bg-slate-50 dark:bg-slate-800/50'
                       }`}
                       onClick={() => handleSelect(item)}
                       onMouseEnter={() => setSelectedIndex(index)}
                     >
                       <div className="flex justify-between items-start w-full">
-                        <span className="font-medium text-sm text-slate-800">{item.name}</span>
+                        <span className="font-medium text-sm text-slate-800 dark:text-slate-200">{item.name}</span>
                         <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-100 text-amber-800 shrink-0 ml-2">
                           <Briefcase size={10} className="mr-1" /> Service
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center text-xs text-slate-500 mt-1 gap-x-3 gap-y-1">
+                      <div className="flex flex-wrap items-center text-xs text-slate-500 dark:text-slate-400 mt-1 gap-x-3 gap-y-1">
                         {item.hsn_code && <span><span className="font-medium">SAC:</span> {item.hsn_code}</span>}
                         <span><span className="font-medium">Rate:</span> ₹{item.price.toFixed(2)}</span>
                         <span><span className="font-medium">GST:</span> {item.tax_rate}%</span>

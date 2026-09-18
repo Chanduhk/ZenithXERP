@@ -89,7 +89,7 @@ export function FinancialCalculator() {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 w-80 bg-white rounded-xl shadow-2xl border border-slate-200 z-50 overflow-hidden flex flex-col transition-all">
+    <div className="fixed bottom-6 right-6 w-80 bg-white dark:bg-[#111827] rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 z-50 overflow-hidden flex flex-col transition-all">
       {/* Header */}
       <div className="bg-slate-900 text-white p-4 flex justify-between items-center">
         <div className="flex items-center space-x-2">
@@ -102,21 +102,21 @@ export function FinancialCalculator() {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 bg-slate-50 text-sm">
+      <div className="flex border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 text-sm">
         <button
-          className={`flex-1 py-2 flex justify-center items-center ${activeTab === 'gst' ? 'bg-white border-b-2 border-blue-600 text-blue-600 font-medium' : 'text-slate-500 hover:bg-slate-100'}`}
+          className={`flex-1 py-2 flex justify-center items-center ${activeTab === 'gst' ? 'bg-white dark:bg-[#111827] border-b-2 border-blue-600 text-blue-600 font-medium' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100'}`}
           onClick={() => setActiveTab('gst')}
         >
           <Percent size={14} className="mr-1" /> GST
         </button>
         <button
-          className={`flex-1 py-2 flex justify-center items-center ${activeTab === 'margin' ? 'bg-white border-b-2 border-blue-600 text-blue-600 font-medium' : 'text-slate-500 hover:bg-slate-100'}`}
+          className={`flex-1 py-2 flex justify-center items-center ${activeTab === 'margin' ? 'bg-white dark:bg-[#111827] border-b-2 border-blue-600 text-blue-600 font-medium' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100'}`}
           onClick={() => setActiveTab('margin')}
         >
           <TrendingUp size={14} className="mr-1" /> Margin
         </button>
         <button
-          className={`flex-1 py-2 flex justify-center items-center ${activeTab === 'discount' ? 'bg-white border-b-2 border-blue-600 text-blue-600 font-medium' : 'text-slate-500 hover:bg-slate-100'}`}
+          className={`flex-1 py-2 flex justify-center items-center ${activeTab === 'discount' ? 'bg-white dark:bg-[#111827] border-b-2 border-blue-600 text-blue-600 font-medium' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100'}`}
           onClick={() => setActiveTab('discount')}
         >
           <Tags size={14} className="mr-1" /> Disc
@@ -124,24 +124,24 @@ export function FinancialCalculator() {
       </div>
 
       {/* Content */}
-      <div className="p-4 bg-white flex-1 overflow-y-auto" style={{ maxHeight: '400px' }}>
+      <div className="p-4 bg-white dark:bg-[#111827] flex-1 overflow-y-auto" style={{ maxHeight: '400px' }}>
         
         {/* GST CALCULATOR */}
         {activeTab === 'gst' && (
           <div className="space-y-4">
             <div className="flex bg-slate-100 p-1 rounded-md text-xs">
               <button 
-                className={`flex-1 py-1 rounded ${gstMode === 'forward' ? 'bg-white shadow-sm font-medium text-slate-800' : 'text-slate-500'}`}
+                className={`flex-1 py-1 rounded ${gstMode === 'forward' ? 'bg-white dark:bg-[#111827] shadow-sm font-medium text-slate-800 dark:text-slate-200' : 'text-slate-500 dark:text-slate-400'}`}
                 onClick={() => setGstMode('forward')}
               >Add GST</button>
               <button 
-                className={`flex-1 py-1 rounded ${gstMode === 'reverse' ? 'bg-white shadow-sm font-medium text-slate-800' : 'text-slate-500'}`}
+                className={`flex-1 py-1 rounded ${gstMode === 'reverse' ? 'bg-white dark:bg-[#111827] shadow-sm font-medium text-slate-800 dark:text-slate-200' : 'text-slate-500 dark:text-slate-400'}`}
                 onClick={() => setGstMode('reverse')}
               >Extract GST</button>
             </div>
             
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
                 {gstMode === 'forward' ? 'Base Amount' : 'Total Amount (Incl. GST)'}
               </label>
               <input
@@ -155,7 +155,7 @@ export function FinancialCalculator() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">GST Rate (%)</label>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">GST Rate (%)</label>
               <select
                 value={gstRate}
                 onChange={(e) => { setGstRate(e.target.value); setTimeout(calculateGst, 0); }}
@@ -171,11 +171,11 @@ export function FinancialCalculator() {
 
             {gstTotal !== null && (
               <div className="mt-4 p-3 bg-blue-50 border border-blue-100 rounded-md">
-                <div className="flex justify-between text-xs text-slate-600 mb-1">
+                <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 mb-1">
                   <span>Tax Amount:</span>
                   <span className="font-mono">₹{gstAmount?.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between text-sm font-semibold text-slate-900 border-t border-blue-200 pt-1 mt-1">
+                <div className="flex justify-between text-sm font-semibold text-slate-900 dark:text-white border-t border-blue-200 pt-1 mt-1">
                   <span>{gstMode === 'forward' ? 'Total Amount:' : 'Base Amount:'}</span>
                   <span className="font-mono">₹{gstTotal?.toFixed(2)}</span>
                 </div>
@@ -188,7 +188,7 @@ export function FinancialCalculator() {
         {activeTab === 'margin' && (
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Cost Price</label>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Cost Price</label>
               <input
                 type="number"
                 value={marginCost}
@@ -200,7 +200,7 @@ export function FinancialCalculator() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Desired Margin (%)</label>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Desired Margin (%)</label>
               <input
                 type="number"
                 value={marginPercent}
@@ -214,11 +214,11 @@ export function FinancialCalculator() {
 
             {marginPrice !== null && (
               <div className="mt-4 p-3 bg-emerald-50 border border-emerald-100 rounded-md">
-                <div className="flex justify-between text-xs text-slate-600 mb-1">
+                <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 mb-1">
                   <span>Profit Amount:</span>
                   <span className="font-mono text-emerald-600">₹{marginProfit?.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between text-sm font-semibold text-slate-900 border-t border-emerald-200 pt-1 mt-1">
+                <div className="flex justify-between text-sm font-semibold text-slate-900 dark:text-white border-t border-emerald-200 pt-1 mt-1">
                   <span>Selling Price:</span>
                   <span className="font-mono">₹{marginPrice?.toFixed(2)}</span>
                 </div>
@@ -231,7 +231,7 @@ export function FinancialCalculator() {
         {activeTab === 'discount' && (
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Original Amount</label>
+              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Original Amount</label>
               <input
                 type="number"
                 value={discAmount}
@@ -245,7 +245,7 @@ export function FinancialCalculator() {
             
             <div className="flex items-end space-x-2">
               <div className="flex-1">
-                <label className="block text-xs font-medium text-slate-600 mb-1">Discount Value</label>
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Discount Value</label>
                 <input
                   type="number"
                   value={discValue}
@@ -270,13 +270,13 @@ export function FinancialCalculator() {
 
             {discFinal !== null && (
               <div className="mt-4 p-3 bg-amber-50 border border-amber-100 rounded-md">
-                <div className="flex justify-between text-xs text-slate-600 mb-1">
+                <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 mb-1">
                   <span>Amount Saved:</span>
                   <span className="font-mono text-amber-600">
                     ₹{(parseFloat(discAmount) - discFinal).toFixed(2)}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm font-semibold text-slate-900 border-t border-amber-200 pt-1 mt-1">
+                <div className="flex justify-between text-sm font-semibold text-slate-900 dark:text-white border-t border-amber-200 pt-1 mt-1">
                   <span>Final Amount:</span>
                   <span className="font-mono">₹{discFinal?.toFixed(2)}</span>
                 </div>

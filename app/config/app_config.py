@@ -111,6 +111,19 @@ class AppConfig:
                 db_path_override=db_override,
             )
 
+            if settings._jwt_secret_generated:
+                # To ensure login sessions persist across app restarts, we must persist 
+                # the auto-generated JWT secret to a stable file.
+                jwt_key_file = paths.settings_dir / "jwt.key"
+                if jwt_key_file.exists():
+                    saved_secret = jwt_key_file.read_text(encoding="utf-8").strip()
+                    if saved_secret:
+                        import dataclasses
+                        settings = dataclasses.replace(settings, JWT_SECRET=saved_secret, _jwt_secret_generated=False)
+                else:
+                    paths.settings_dir.mkdir(parents=True, exist_ok=True)
+                    jwt_key_file.write_text(settings.JWT_SECRET, encoding="utf-8")
+
             instance = cls(settings=settings, paths=paths)
             cls._instance = instance
 
@@ -121,7 +134,7 @@ class AppConfig:
                 settings.DB_DRIVER,
             )
             if settings._jwt_secret_generated:
-                logger.debug("JWT_SECRET auto-generated for dormant authentication configuration.")
+                logger.debug("JWT_SECRET auto-generated and persisted to %s", jwt_key_file)
 
             for path_name, path_value in paths.summary().items():
                 logger.debug("  %s = %s", path_name, path_value)

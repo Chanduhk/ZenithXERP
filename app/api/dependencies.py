@@ -50,6 +50,9 @@ def get_current_api_user(
         
     return user
 
+# Alias for backwards/convenience compatibility
+get_current_user = get_current_api_user
+
 def get_company_context(
     x_company_id: Annotated[str, Header()],
     api_user: Annotated[ApiUser, Depends(get_current_api_user)],

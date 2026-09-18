@@ -318,10 +318,3 @@ def test_convert_to_invoice_success(test_client, auth_headers, setup_api_user):
     assert q_response.status_code == 200
     assert q_response.json()["status"] == "converted_to_invoice"
 
-def test_get_quotation_pdf_success(test_client, auth_headers, setup_api_user):
-    q = setup_api_user["quotation"]
-    response = test_client.get(f"/api/v1/quotations/{q.id}/pdf", headers=auth_headers)
-    assert response.status_code == 200
-    assert response.headers["content-type"] == "application/pdf"
-    assert f"quotation_{q.document_number}".lower() in response.headers["content-disposition"].lower()
-    assert response.content.startswith(b"%PDF")

@@ -1,9 +1,93 @@
 import React, { useState, useEffect } from 'react';
-import { useMutation } from '@tanstack/react-query';
-import { Save } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Save, Bell } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
 import { authApi } from '@/api/auth';
+import { NotificationApi } from '@/api/notification';
 import { Button } from '@/components/ui/button';
+
+function NotificationPreferencesSection() {
+  const queryClient = useQueryClient();
+  const { data: preferences = [], isLoading } = useQuery({
+    queryKey: ['notification_preferences'],
+    queryFn: async () => {
+      const res = await NotificationApi.getPreferences();
+      return res.data;
+    }
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: NotificationApi.updatePreference,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notification_preferences'] });
+    }
+  });
+
+  const handleToggle = (pref: any, channel: 'channel_in_app' | 'channel_email' | 'channel_whatsapp') => {
+    updateMutation.mutate({
+      ...pref,
+      [channel]: !pref[channel]
+    });
+  };
+
+  if (isLoading) return <div className="p-4">Loading preferences...</div>;
+
+  return (
+    <div className="bg-white dark:bg-[#111827] shadow rounded-lg p-6">
+      <div className="flex justify-between items-center mb-4 border-b dark:border-slate-800 pb-2">
+        <h2 className="text-lg font-medium text-gray-900 dark:text-white flex items-center gap-2">
+          <Bell size={20} /> Notification Preferences
+        </h2>
+      </div>
+      
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200 dark:divide-slate-700">
+          <thead>
+            <tr>
+              <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Event</th>
+              <th className="px-3 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">In-App</th>
+              <th className="px-3 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Email</th>
+              <th className="px-3 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">WhatsApp</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
+            {preferences.map((pref: any) => (
+              <tr key={pref.event_type}>
+                <td className="px-3 py-4 text-sm text-gray-900 dark:text-gray-200 capitalize">
+                  {pref.event_type.replace('_', ' ')}
+                </td>
+                <td className="px-3 py-4 text-center">
+                  <input 
+                    type="checkbox" 
+                    checked={pref.channel_in_app} 
+                    onChange={() => handleToggle(pref, 'channel_in_app')}
+                    className="rounded text-blue-600 border-gray-300 dark:border-slate-600 dark:bg-slate-700 focus:ring-blue-500"
+                  />
+                </td>
+                <td className="px-3 py-4 text-center">
+                  <input 
+                    type="checkbox" 
+                    checked={pref.channel_email} 
+                    onChange={() => handleToggle(pref, 'channel_email')}
+                    className="rounded text-blue-600 border-gray-300 dark:border-slate-600 dark:bg-slate-700 focus:ring-blue-500"
+                  />
+                </td>
+                <td className="px-3 py-4 text-center">
+                  <input 
+                    type="checkbox" 
+                    checked={pref.channel_whatsapp} 
+                    onChange={() => handleToggle(pref, 'channel_whatsapp')}
+                    className="rounded text-blue-600 border-gray-300 dark:border-slate-600 dark:bg-slate-700 focus:ring-blue-500"
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
 
 export default function UserProfilePage() {
   const { user, updateUser } = useAuthStore();
@@ -98,16 +182,16 @@ export default function UserProfilePage() {
   return (
     <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">User Profile</h1>
-        <p className="text-sm text-gray-500 mt-1">Manage your account settings and password.</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">User Profile</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500 mt-1">Manage your account settings and password.</p>
       </div>
 
       <div className="space-y-8">
         
         {/* Profile Information */}
-        <form onSubmit={handleProfileSubmit} className="bg-white shadow rounded-lg p-6">
-          <div className="flex justify-between items-center mb-4 border-b pb-2">
-            <h2 className="text-lg font-medium text-gray-900">Profile Information</h2>
+        <form onSubmit={handleProfileSubmit} className="bg-white dark:bg-[#111827] dark:bg-[#111827] shadow rounded-lg p-6">
+          <div className="flex justify-between items-center mb-4 border-b dark:border-slate-800 pb-2">
+            <h2 className="text-lg font-medium text-gray-900 dark:text-white">Profile Information</h2>
             <Button 
               type="submit"
               disabled={!isProfileDirty || profileMutation.isPending}
@@ -120,42 +204,42 @@ export default function UserProfilePage() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Username</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Username</label>
               <input 
                 type="text" 
                 value={profileData.username} 
                 disabled
-                className="mt-1 block w-full rounded-md border-gray-300 bg-gray-50 text-gray-500 shadow-sm sm:text-sm p-2 border" 
+                className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-500 dark:text-gray-400 dark:text-gray-500 shadow-sm sm:text-sm p-2 border" 
               />
-              <p className="mt-1 text-xs text-gray-500">Username cannot be changed.</p>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500">Username cannot be changed.</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Full Name</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Full Name</label>
               <input 
                 type="text" 
                 name="full_name"
                 value={profileData.full_name} 
                 onChange={handleProfileChange}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" 
+                className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border" 
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700">Email Address</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Email Address</label>
               <input 
                 type="email" 
                 name="email"
                 value={profileData.email} 
                 onChange={handleProfileChange}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" 
+                className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border" 
               />
             </div>
           </div>
         </form>
 
         {/* Change Password */}
-        <form onSubmit={handlePasswordSubmit} className="bg-white shadow rounded-lg p-6">
-          <div className="flex justify-between items-center mb-4 border-b pb-2">
-            <h2 className="text-lg font-medium text-gray-900">Change Password</h2>
+        <form onSubmit={handlePasswordSubmit} className="bg-white dark:bg-[#111827] dark:bg-[#111827] shadow rounded-lg p-6">
+          <div className="flex justify-between items-center mb-4 border-b dark:border-slate-800 pb-2">
+            <h2 className="text-lg font-medium text-gray-900 dark:text-white">Change Password</h2>
             <Button 
               type="submit"
               disabled={!passwordData.old_password || !passwordData.new_password || passwordMutation.isPending}
@@ -168,36 +252,36 @@ export default function UserProfilePage() {
           
           <div className="space-y-4 max-w-md">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Current Password</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Current Password</label>
               <input 
                 type="password" 
                 name="old_password"
                 required
                 value={passwordData.old_password} 
                 onChange={handlePasswordChange}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" 
+                className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border" 
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">New Password</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">New Password</label>
               <input 
                 type="password" 
                 name="new_password"
                 required
                 value={passwordData.new_password} 
                 onChange={handlePasswordChange}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" 
+                className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border" 
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Confirm New Password</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Confirm New Password</label>
               <input 
                 type="password" 
                 name="confirm_password"
                 required
                 value={passwordData.confirm_password} 
                 onChange={handlePasswordChange}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" 
+                className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm p-2 border" 
               />
             </div>
             
@@ -208,6 +292,9 @@ export default function UserProfilePage() {
             )}
           </div>
         </form>
+
+        {/* Notification Preferences */}
+        <NotificationPreferencesSection />
 
       </div>
     </div>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { FileText, Plus, Trash2, FileOutput, Edit, CreditCard, History, Eye } from 'lucide-react';
+import { FileText, Plus, Trash2, Edit, CreditCard, History, Eye } from 'lucide-react';
 import { vendorBillsApi } from '@/api/vendorBills';
 import { useCompanyStore } from '@/stores/companyStore';
 import { DataTable, type Column } from '@/components/master-data/DataTable';
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { VendorPaymentModal } from '@/components/purchases/VendorPaymentModal';
 import { VendorPaymentHistoryModal } from '@/components/purchases/VendorPaymentHistoryModal';
 import type { VendorBillResponse, VendorPaymentResponse } from '@/types/vendorBill';
+import { formatDate } from '@/utils/dateUtils';
 
 export default function VendorBillListPage() {
   const navigate = useNavigate();
@@ -72,14 +73,6 @@ export default function VendorBillListPage() {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleExportPDF = async (bill: VendorBillResponse) => {
-    try {
-      await vendorBillsApi.downloadPdf(bill.id, bill.bill_number);
-    } catch (error) {
-      console.error('Failed to export PDF:', error);
-    }
-  };
-
   const handleRecordPayment = (bill: VendorBillResponse) => {
     setSelectedBill(bill);
     setIsPaymentModalOpen(true);
@@ -98,10 +91,10 @@ export default function VendorBillListPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'unpaid': return 'bg-gray-100 text-gray-800';
+      case 'unpaid': return 'bg-gray-100 text-gray-800 dark:text-gray-200';
       case 'partially_paid': return 'bg-orange-100 text-orange-800';
       case 'paid': return 'bg-green-100 text-green-800';
-      default: return 'bg-gray-100 text-gray-800';
+      default: return 'bg-gray-100 text-gray-800 dark:text-gray-200';
     }
   };
 
@@ -113,9 +106,9 @@ export default function VendorBillListPage() {
   };
 
   const columns: Column<any>[] = [
-    { key: 'bill_number', header: 'Bill No.', render: (b: any) => <span className="font-medium text-gray-900">{b.bill_number}</span> },
+    { key: 'bill_number', header: 'Bill No.', render: (b: any) => <span className="font-medium text-gray-900 dark:text-white">{b.bill_number}</span> },
     { key: 'vendor', header: 'Vendor', render: (b: any) => b.vendor_name || b.vendor_id },
-    { key: 'bill_date', header: 'Date', render: (b: any) => new Date(b.bill_date).toLocaleDateString() },
+    { key: 'bill_date', header: 'Date', render: (b: any) => formatDate(b.bill_date) },
     { key: 'total_amount', header: 'Total', render: (b: any) => formatCurrency(b.total_amount) },
     { key: 'balance_due', header: 'Balance', render: (b: any) => <span className={b.balance_due > 0 ? "text-orange-600 font-medium" : "text-green-600 font-medium"}>{formatCurrency(b.balance_due)}</span> },
     { 
@@ -130,18 +123,18 @@ export default function VendorBillListPage() {
   ];
 
   if (!activeCompany) {
-    return <div className="p-8 text-center text-gray-500">Please select a company first.</div>;
+    return <div className="p-8 text-center text-gray-500 dark:text-gray-400 dark:text-gray-500">Please select a company first.</div>;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
             <FileText className="h-6 w-6 text-brand-600" />
             Vendor Bills
           </h1>
-          <p className="text-sm text-gray-500 mt-1">Manage supplier bills and purchase payables.</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500 mt-1">Manage supplier bills and purchase payables.</p>
         </div>
         <Button onClick={handleCreate} className="w-full sm:w-auto">
           <Plus className="h-4 w-4 mr-2" />
@@ -167,27 +160,25 @@ export default function VendorBillListPage() {
           actions={(item: any) => (
             <div className="flex items-center justify-end gap-1">
               <Button variant="ghost" size="icon" onClick={() => handleView(item)} title="View">
-                <Eye className="h-4 w-4 text-gray-500 hover:text-blue-600" />
+                <Eye className="h-4 w-4 text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-blue-600" />
               </Button>
               {item.payment_status === 'unpaid' && (
                 <Button variant="ghost" size="icon" onClick={() => handleEdit(item)} title="Edit">
-                  <Edit className="h-4 w-4 text-gray-500 hover:text-orange-600" />
+                  <Edit className="h-4 w-4 text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-orange-600" />
                 </Button>
               )}
-              <Button variant="ghost" size="icon" onClick={() => handleExportPDF(item)} title="Export PDF">
-                <FileOutput className="h-4 w-4 text-gray-500 hover:text-green-600" />
-              </Button>
+
               {item.balance_due > 0 && (
                 <Button variant="ghost" size="icon" onClick={() => handleRecordPayment(item)} title="Record Payment">
-                  <CreditCard className="h-4 w-4 text-gray-500 hover:text-blue-600" />
+                  <CreditCard className="h-4 w-4 text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-blue-600" />
                 </Button>
               )}
               <Button variant="ghost" size="icon" onClick={() => handleViewPaymentHistory(item)} title="Payment History">
-                <History className="h-4 w-4 text-gray-500 hover:text-indigo-600" />
+                <History className="h-4 w-4 text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-indigo-600" />
               </Button>
               {item.payment_status === 'unpaid' && (
                 <Button variant="ghost" size="icon" onClick={() => handleDelete(item)} title="Delete">
-                  <Trash2 className="h-4 w-4 text-gray-500 hover:text-red-600" />
+                  <Trash2 className="h-4 w-4 text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-red-600" />
                 </Button>
               )}
             </div>

@@ -68,6 +68,12 @@ class QuotationListResponse(QuotationBase):
 class QuotationDetailResponse(QuotationBase):
     customer: Optional[CustomerBrief] = None
     rooms: List[QuotationRoomResponse] = []
+    
+    cgst_total: float = 0.0
+    sgst_total: float = 0.0
+    igst_total: float = 0.0
+    taxable_amount: float = 0.0
+    round_off: float = 0.0
 
     class Config:
         from_attributes = True

@@ -7,6 +7,7 @@ from app.core.exceptions import ValidationError, EntityNotFoundError
 from app.models.invoice import Payment, PaymentMethod
 from app.repositories.payment_repository import PaymentRepository
 from app.services.invoice_service import InvoiceService
+from app.services.notification_service import NotificationService
 
 
 class PaymentService:
@@ -15,10 +16,12 @@ class PaymentService:
     def __init__(
         self,
         payment_repo: PaymentRepository,
-        invoice_service: InvoiceService
+        invoice_service: InvoiceService,
+        notification_service: NotificationService | None = None,
     ):
         self._repo = payment_repo
         self._invoice_service = invoice_service
+        self._notification_service = notification_service
 
     def record_payment(self, company_id: str, invoice_id: str, data: Dict[str, Any]) -> Payment:
         """Record a payment against an invoice and update its balance."""
@@ -48,9 +51,21 @@ class PaymentService:
             payment_method=method,
             reference_number=(data.get("reference_number") or "").strip() or None,
             remarks=(data.get("remarks") or "").strip() or None,
-            notes=(data.get("notes") or "").strip() or None,
         )
-        return self._repo.record_for_invoice(invoice, payment)
+        created_payment = self._repo.record_for_invoice(invoice, payment)
+        
+        if self._notification_service:
+            self._notification_service.broadcast_event(
+                company_id=company_id,
+                event_type="payment_received",
+                title="Payment Received",
+                message=f"Received ₹{amount:,.2f} for Invoice {invoice.invoice_number} via {method.name}.",
+                severity="success",
+                entity_type="invoice",
+                entity_id=invoice.id
+            )
+            
+        return created_payment
 
     def get_payment_history(self, invoice_id: str) -> list[Payment]:
         """Return the persisted payment history for an invoice."""

@@ -1,8 +1,5 @@
 from fastapi import APIRouter, Depends, Query, HTTPException, status
-from fastapi.responses import FileResponse
-from starlette.background import BackgroundTask
 from typing import Annotated, Optional, List
-import os
 from datetime import date
 
 from app.api.dependencies import get_current_api_user, get_company_context, get_container
@@ -122,35 +119,6 @@ def preview_invoice(
     except EntityNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
 
-@router.post("/preview-pdf", response_class=FileResponse)
-def preview_invoice_pdf(
-    data: InvoiceCreate,
-    company_id: Annotated[str, Depends(get_company_context)],
-    container: Annotated[DIContainer, Depends(get_container)]
-):
-    """
-    Generate and return a temporary PDF preview without saving it to the database.
-    """
-    invoice_service = container.resolve(InvoiceService)
-    try:
-        invoice = invoice_service.build_preview_invoice(company_id, data.model_dump(exclude_unset=True))
-        company = invoice_service._company_repo.get_by_id(company_id)
-        if not company:
-            raise EntityNotFoundError("Company", company_id)
-            
-        pdf_path = invoice_service._pdf_service.generate_invoice_pdf(invoice, company, invoice.customer)
-        
-        return FileResponse(
-            path=pdf_path,
-            media_type="application/pdf",
-            filename=f"invoice_preview.pdf",
-            background=BackgroundTask(os.remove, pdf_path)
-        )
-    except ValidationError as e:
-        raise HTTPException(status_code=422, detail=str(e))
-    except EntityNotFoundError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
 @router.put("/{invoice_id}", response_model=InvoiceDetailResponse)
 def update_invoice(
     invoice_id: str,
@@ -265,38 +233,85 @@ def get_payment_history(
     payment_service = container.resolve(PaymentService)
     return payment_service.get_payment_history(invoice_id)
 
-@router.get("/{invoice_id}/pdf", response_class=FileResponse)
-def get_invoice_pdf(
+@router.get("/{invoice_id}/pdf")
+async def generate_invoice_pdf(
     invoice_id: str,
     company_id: Annotated[str, Depends(get_company_context)],
     container: Annotated[DIContainer, Depends(get_container)]
 ):
     """
-    Generate and download the invoice PDF.
+    Generate an A4 PDF for an invoice using the canonical React template.
     """
+    from fastapi.responses import Response
+    from app.services.pdf_render_service import PDFRenderService
+    from app.config.app_config import AppConfig
+    
     invoice_service = container.resolve(InvoiceService)
+    pdf_render_service = container.resolve(PDFRenderService)
+    settings = AppConfig.get_instance().settings
     
     try:
         invoice = invoice_service.get_invoice(invoice_id)
+        if invoice.company_id != company_id:
+            raise EntityNotFoundError("Invoice", invoice_id)
     except EntityNotFoundError:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Invoice not found: {invoice_id}"
-        )
+        raise HTTPException(status_code=404, detail="Invoice not found")
         
-    # Enforce strict multi-tenant isolation
-    if invoice.company_id != company_id:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="You don't have access to this invoice."
-        )
-
-    pdf_path = invoice_service.generate_invoice_pdf(invoice_id)
+    # Generate ONE-TIME render token
+    token = pdf_render_service.create_render_token("invoice", invoice_id, company_id)
     
-    # Clean up the file after returning it to avoid disk accumulation
-    return FileResponse(
-        path=pdf_path,
-        media_type="application/pdf",
-        filename=f"invoice_{invoice.invoice_number.replace('/', '_')}.pdf",
-        background=BackgroundTask(os.remove, pdf_path)
-    )
+    # Construct isolated print URL
+    frontend_url = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/print/invoice/{invoice_id}?render_token={token}"
+    
+    try:
+        pdf_bytes = await pdf_render_service.generate_pdf(frontend_url)
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="Invoice_{invoice.invoice_number}.pdf"'
+            }
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/{invoice_id}/share-link")
+def create_invoice_share_link(
+    invoice_id: str,
+    company_id: Annotated[str, Depends(get_company_context)],
+    container: Annotated[DIContainer, Depends(get_container)],
+):
+    """
+    Generate a secure, time-limited share link for an invoice.
+    The link allows public access to the invoice PDF without authentication.
+    """
+    from app.services.pdf_render_service import PDFRenderService
+    from app.config.app_config import AppConfig
+    from datetime import datetime, timezone, timedelta
+
+    invoice_service = container.resolve(InvoiceService)
+    pdf_render_service = container.resolve(PDFRenderService)
+    settings = AppConfig.get_instance().settings
+
+    try:
+        invoice = invoice_service.get_invoice(invoice_id)
+        if invoice.company_id != company_id:
+            raise EntityNotFoundError("Invoice", invoice_id)
+    except EntityNotFoundError:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+
+    share_token = pdf_render_service.create_share_token("invoice", invoice_id, company_id)
+
+    # Use the backend URL for the share link (API serves the PDF)
+    base_url = str(settings.FRONTEND_BASE_URL).rstrip("/")
+    # Derive API base from the backend (port 8000 by default)
+    api_base = base_url.replace(":5173", ":8000").replace(":5174", ":8000").replace(":5175", ":8000")
+    share_url = f"{api_base}/api/v1/share/{share_token}"
+
+    expires_at = datetime.now(timezone.utc) + timedelta(days=pdf_render_service.SHARE_TOKEN_EXPIRY_DAYS)
+
+    return {
+        "share_url": share_url,
+        "expires_at": expires_at.isoformat(),
+    }

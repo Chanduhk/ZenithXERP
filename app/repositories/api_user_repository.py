@@ -3,6 +3,7 @@ ZenithX ERP — API User Repository
 """
 
 from typing import Optional
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import NoResultFound
@@ -23,6 +24,15 @@ class ApiUserRepository(BaseRepository[ApiUser]):
         try:
             return self._session.query(ApiUser).filter_by(
                 username=username, is_active=True
+            ).one()
+        except NoResultFound:
+            return None
+
+    def find_by_email(self, email: str) -> Optional[ApiUser]:
+        """Find an active API user by email."""
+        try:
+            return self._session.query(ApiUser).filter_by(
+                email=email, is_active=True
             ).one()
         except NoResultFound:
             return None
@@ -56,3 +66,4 @@ class ApiUserRepository(BaseRepository[ApiUser]):
             return True
         except NoResultFound:
             return False
+

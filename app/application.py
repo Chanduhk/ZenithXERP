@@ -39,6 +39,7 @@ from app.repositories.user_repository import UserRepository
 from app.repositories.customer_repository import CustomerRepository
 from app.repositories.vendor_repository import VendorRepository
 from app.repositories.product_repository import ProductRepository
+from app.repositories.api_user_repository import ApiUserRepository
 from app.repositories.service_repository import ServiceRepository
 from app.repositories.quotation_repository import QuotationRepository
 from app.repositories.project_repository import ProjectRepository
@@ -52,10 +53,15 @@ from app.repositories.invoice_repository import InvoiceRepository
 from app.repositories.payment_repository import PaymentRepository
 from app.repositories.billing_stage_repository import BillingStageRepository
 from app.repositories.returns_repository import SalesReturnRepository, VendorReturnRepository
+from app.repositories.integration_repository import IntegrationRepository
+from app.repositories.communication_log_repository import CommunicationLogRepository
+from app.repositories.notification_repository import NotificationRepository
+from app.repositories.notification_preference_repository import NotificationPreferenceRepository
 
 # Services
 from app.services.audit_service import AuditService
 from app.services.backup_service import CompanyBackupService
+from app.services.scheduler_service import SchedulerService
 from app.services.storage_service import DocumentStorageService
 from app.services.business_template_service import BusinessTemplateService
 from app.services.company_service import CompanyService
@@ -79,10 +85,14 @@ from app.services.billing_stage_service import BillingStageService
 from app.services.report_service import ReportService
 from app.services.dashboard_service import DashboardService
 from app.services.pdf_service import PDFService
+from app.services.pdf_render_service import PDFRenderService
 from app.services.upi_qr_service import UPIQRCodeService
 from app.services.business_history_service import BusinessHistoryService
 from app.services.return_service import SalesReturnService, VendorReturnService
 from app.services.currency_rate_service import CurrencyRateService
+from app.services.integration_service import IntegrationService
+from app.services.communication_service import CommunicationService
+from app.services.notification_service import NotificationService
 
 logger = logging.getLogger("app.system")
 
@@ -107,6 +117,7 @@ class ZenithXApplication:
         self._project_root = project_root
         self._container = DIContainer()
         self._db_session: Optional[DatabaseSession] = None
+        self._scheduler: Optional[SchedulerService] = None
 
     @property
     def container(self) -> DIContainer:
@@ -120,6 +131,10 @@ class ZenithXApplication:
         self._initialize_database()
         self._wire_di_container()
         self._seed_default_data()
+        
+        self._scheduler = self._container.resolve(SchedulerService)
+        self._scheduler.start()
+        
         logger.info(
             "%s v%s headless backend initialized successfully.",
             AppConstants.APP_NAME,
@@ -176,7 +191,6 @@ class ZenithXApplication:
         logger.info("Database tables created/verified.")
         self._db_session = DatabaseSession(engine)
         self._container.register_instance(DatabaseSession, self._db_session)
-        self._create_daily_database_backup(config)
 
     @staticmethod
     def _apply_business_schema_extensions(engine) -> None:
@@ -208,25 +222,6 @@ class ZenithXApplication:
             database_file.with_suffix(database_file.suffix + "-wal").unlink(missing_ok=True)
             database_file.with_suffix(database_file.suffix + "-shm").unlink(missing_ok=True)
 
-    def _create_daily_database_backup(self, config: AppConfig) -> None:
-        """Create one safe SQLite backup per day when automatic backups are enabled."""
-        if config.settings.DB_DRIVER != "sqlite":
-            return
-
-        database_file = config.paths.database_file
-        if not database_file.exists():
-            return
-
-        backup_path = config.paths.backups_dir / f"backup_{datetime.now().date().isoformat()}.db"
-        if backup_path.exists():
-            return
-
-        try:
-            with sqlite3.connect(str(database_file)) as source, sqlite3.connect(str(backup_path)) as target:
-                source.backup(target)
-            logger.info("Daily database backup created: %s", backup_path)
-        except sqlite3.DatabaseError:
-            logger.exception("Daily database backup failed.")
 
     def _wire_di_container(self) -> None:
         """Register all repositories and services in the DI container."""
@@ -238,6 +233,9 @@ class ZenithXApplication:
         # Repositories
         self._container.register_factory(
             UserRepository, lambda c: UserRepository(c.resolve(Session))
+        )
+        self._container.register_factory(
+            ApiUserRepository, lambda c: ApiUserRepository(c.resolve(Session))
         )
         self._container.register_factory(
             CompanyRepository, lambda c: CompanyRepository(c.resolve(Session))
@@ -308,6 +306,18 @@ class ZenithXApplication:
         self._container.register_factory(
             VendorReturnRepository, lambda c: VendorReturnRepository(c.resolve(Session))
         )
+        self._container.register_factory(
+            IntegrationRepository, lambda c: IntegrationRepository(c.resolve(Session))
+        )
+        self._container.register_factory(
+            CommunicationLogRepository, lambda c: CommunicationLogRepository(c.resolve(Session))
+        )
+        self._container.register_factory(
+            NotificationRepository, lambda c: NotificationRepository(c.resolve(Session))
+        )
+        self._container.register_factory(
+            NotificationPreferenceRepository, lambda c: NotificationPreferenceRepository(c.resolve(Session))
+        )
 
         # Services
         self._container.register_factory(
@@ -323,8 +333,11 @@ class ZenithXApplication:
             BusinessTemplateService,
             lambda c: BusinessTemplateService(c.resolve(SettingRepository)),
         )
-        self._container.register_singleton(
-            CompanyBackupService, CompanyBackupService
+        self._container.register_factory(
+            CompanyBackupService, lambda c: CompanyBackupService(c.resolve(DatabaseSession))
+        )
+        self._container.register_factory(
+            SchedulerService, lambda c: SchedulerService(c.resolve(CompanyBackupService), c.resolve(SettingRepository))
         )
         self._container.register_factory(
             CompanyWizardService,
@@ -351,6 +364,8 @@ class ZenithXApplication:
             lambda c: QuotationService(
                 c.resolve(QuotationRepository),
                 c.resolve(ProjectRepository),
+                c.resolve(NotificationService),
+                c.resolve(PDFService),
             ),
         )
         self._container.register_factory(
@@ -384,13 +399,20 @@ class ZenithXApplication:
             DocumentService, lambda c: DocumentService(c.resolve(DocumentRepository))
         )
         self._container.register_factory(
-            InventoryService, lambda c: InventoryService(c.resolve(InventoryRepository))
+            InventoryService,
+            lambda c: InventoryService(
+                c.resolve(InventoryRepository),
+                c.resolve(NotificationService),
+            ),
         )
         self._container.register_factory(
             MRPService, lambda c: MRPService(c.resolve(InventoryRepository))
         )
         self._container.register_factory(
             PDFService, lambda c: PDFService()
+        )
+        self._container.register_factory(
+            PDFRenderService, lambda c: PDFRenderService()
         )
         self._container.register_factory(
             InvoiceService,
@@ -409,6 +431,7 @@ class ZenithXApplication:
             lambda c: PaymentService(
                 c.resolve(PaymentRepository),
                 c.resolve(InvoiceService),
+                c.resolve(NotificationService),
             ),
         )
         self._container.register_factory(
@@ -416,14 +439,14 @@ class ZenithXApplication:
             lambda c: SalesReturnService(
                 c.resolve(SalesReturnRepository),
                 c.resolve(InvoiceRepository),
-                c.resolve(InventoryService),
+                c.resolve(InventoryRepository),
             ),
         )
         self._container.register_factory(
             VendorReturnService,
             lambda c: VendorReturnService(
                 c.resolve(VendorReturnRepository),
-                c.resolve(InventoryService),
+                c.resolve(InventoryRepository),
             ),
         )
         self._container.register_factory(
@@ -445,6 +468,30 @@ class ZenithXApplication:
         )
         self._container.register_singleton(UPIQRCodeService, UPIQRCodeService)
         self._container.register_singleton(CurrencyRateService, CurrencyRateService)
+
+        self._container.register_factory(
+            IntegrationService,
+            lambda c: IntegrationService(c.resolve(IntegrationRepository)),
+        )
+        self._container.register_factory(
+            NotificationService,
+            lambda c: NotificationService(
+                c.resolve(NotificationRepository),
+                c.resolve(NotificationPreferenceRepository),
+                c.resolve(ApiUserRepository),
+            ),
+        )
+        self._container.register_factory(
+            CommunicationService,
+            lambda c: CommunicationService(
+                c.resolve(IntegrationService),
+                c.resolve(CommunicationLogRepository),
+                c.resolve(InvoiceRepository),
+                c.resolve(QuotationRepository),
+                c.resolve(PDFService),
+                c.resolve(NotificationService),
+            ),
+        )
 
         logger.info(
             "DI container wired with %d registrations.",
@@ -476,6 +523,8 @@ class ZenithXApplication:
             "date_format": ("dd-MM-yyyy", "general", "Date display format"),
             "currency": ("INR", "general", "Default currency code"),
             "auto_backup_enabled": ("true", "backup", "Enable automatic backups"),
+            "backup_frequency": ("daily", "backup", "Automatic backup frequency (daily, weekly)"),
+            "backup_retention_count": ("7", "backup", "Number of automatic backups to retain"),
         }
         for key, (value, category, desc) in defaults.items():
             if not setting_repo.get_by_key(key):
@@ -494,6 +543,9 @@ class ZenithXApplication:
         """Perform graceful cleanup."""
         logger.info("Application shutting down...")
         LoggingContext.clear()
+
+        if self._scheduler:
+            self._scheduler.stop()
 
         if self._db_session:
             self._db_session.close_all()

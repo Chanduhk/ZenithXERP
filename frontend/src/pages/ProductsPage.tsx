@@ -87,7 +87,7 @@ export default function ProductsPage() {
   };
 
   const columns: Column<Product>[] = [
-    { key: 'name', header: 'Name', render: (p) => <span className="font-medium text-gray-900">{p.name}</span> },
+    { key: 'name', header: 'Name', render: (p) => <span className="font-medium text-gray-900 dark:text-white">{p.name}</span> },
     { key: 'sku', header: 'SKU', render: (p) => p.sku || '-' },
     { key: 'category', header: 'Category', render: (p) => p.category || '-' },
     { key: 'selling_price', header: 'Price', render: (p) => `₹${p.selling_price.toFixed(2)}` },
@@ -95,18 +95,18 @@ export default function ProductsPage() {
   ];
 
   if (!activeCompany) {
-    return <div className="p-8 text-center text-gray-500">Please select a company first.</div>;
+    return <div className="p-8 text-center text-gray-500 dark:text-gray-400 dark:text-gray-500">Please select a company first.</div>;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 flex items-center gap-2">
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
             <Package className="h-6 w-6 text-blue-600" />
             Products
           </h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500">
             Manage your inventory and products
           </p>
         </div>
@@ -139,10 +139,10 @@ export default function ProductsPage() {
         actions={(item) => (
           <div className="flex items-center justify-end gap-2">
             <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}>
-              <Edit className="h-4 w-4 text-gray-500 hover:text-blue-600" />
+              <Edit className="h-4 w-4 text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-blue-600" />
             </Button>
             <Button variant="ghost" size="icon" onClick={() => handleDelete(item)}>
-              <Trash2 className="h-4 w-4 text-gray-500 hover:text-red-600" />
+              <Trash2 className="h-4 w-4 text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-red-600" />
             </Button>
           </div>
         )}

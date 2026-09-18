@@ -9,7 +9,6 @@ import io
 from app.api.dependencies import get_company_context, get_container
 from app.core.di_container import DIContainer
 from app.services.report_service import ReportService
-from app.services.pdf_service import PDFService
 from app.api.schemas.company import CompanyResponse
 from pydantic import BaseModel
 
@@ -152,59 +151,3 @@ REPORT_SCHEMAS = {
     }
 }
 
-@router.get("/{report_type}/pdf", response_class=FileResponse)
-def get_report_pdf(
-    report_type: str,
-    company_id: Annotated[str, Depends(get_company_context)],
-    container: Annotated[DIContainer, Depends(get_container)],
-    start_date: date = Query(None),
-    end_date: date = Query(None),
-):
-    """Generate and download a PDF for a given report type."""
-    if report_type not in REPORT_SCHEMAS:
-        raise HTTPException(status_code=400, detail="Invalid report type")
-
-    schema = REPORT_SCHEMAS[report_type]
-    report_service = container.resolve(ReportService)
-    pdf_service = container.resolve(PDFService)
-    
-    # We need a company object with name, address etc for the PDF header
-    # Let's resolve the CompanyRepository to get it
-    from app.repositories.company_repository import CompanyRepository
-    company_repo = container.resolve(CompanyRepository)
-    company = company_repo.get_by_id(company_id)
-    if not company:
-        raise HTTPException(status_code=404, detail="Company not found")
-
-    # Fetch data
-    rows = []
-    if report_type == "sales":
-        rows = report_service.get_sales_register(company_id, start_date, end_date)
-    elif report_type == "purchases":
-        rows = report_service.get_purchase_register(company_id, start_date, end_date)
-    elif report_type == "returns":
-        rows = report_service.get_return_report(company_id, start_date, end_date)
-    elif report_type == "stock":
-        rows = report_service.get_stock_report(company_id)
-    elif report_type == "payments":
-        rows = report_service.get_payment_summary(company_id, start_date, end_date)
-    elif report_type == "gst":
-        rows = report_service.get_gst_report(company_id, start_date, end_date)
-    elif report_type == "tax-summary":
-        rows = report_service.get_tax_summary(company_id, start_date, end_date)
-
-    pdf_path = pdf_service.generate_report_pdf(
-        company=company,
-        report_title=schema["title"],
-        headers=schema["headers"],
-        keys=schema["keys"],
-        widths=schema["widths"],
-        rows=rows
-    )
-
-    return FileResponse(
-        path=pdf_path,
-        media_type="application/pdf",
-        filename=f"Report_{schema['title'].replace(' ', '_')}.pdf",
-        background=BackgroundTask(os.remove, pdf_path)
-    )

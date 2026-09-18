@@ -4,9 +4,11 @@ ZenithX ERP — Inventory Service
 
 from datetime import date
 from typing import Optional, List
+import uuid
 from app.repositories.inventory_repository import InventoryRepository
 from app.models.inventory import InventoryItem, StockTransaction, TransactionType, Warehouse, VendorBill, VendorBillItem, VendorPayment, VendorReturn, VendorReturnItem
 from app.core.exceptions import EntityNotFoundError, ValidationError
+from app.services.notification_service import NotificationService
 
 VALID_UOM = {"Nos", "Pcs", "Kg", "Gm", "Ltr", "Ml", "Mtr", "Cm", "Mm", "Ft", "Inch", "Sqft", "Sqm", "Rft", "Box", "Set", "Pair", "Roll", "Bundle", "Bag", "Ton", "Quintal"}
 VALID_GST_RATES = {0, 0.1, 0.25, 3, 5, 12, 18, 28}
@@ -15,8 +17,9 @@ VALID_GST_RATES = {0, 0.1, 0.25, 3, 5, 12, 18, 28}
 class InventoryService:
     """Service for managing core inventory operations."""
 
-    def __init__(self, inventory_repo: InventoryRepository):
+    def __init__(self, inventory_repo: InventoryRepository, notification_service: NotificationService | None = None):
         self._repo = inventory_repo
+        self._notification_service = notification_service
 
     # ── Helpers ──────────────────────────────────────────────────────────
 
@@ -33,6 +36,27 @@ class InventoryService:
             )
             item = self._repo.create_inventory_item(item)
         return item
+        
+    def _check_low_stock(self, company_id: str, product: "Product", delta: float) -> None:
+        if not self._notification_service or delta >= 0:
+            return
+            
+        current = float(product.current_stock or 0)
+        minimum = float(product.minimum_stock_level or 0)
+        
+        # If it was above minimum before this delta, and now is at or below
+        prev_stock = current - delta
+        
+        if prev_stock > minimum and current <= minimum:
+            self._notification_service.broadcast_event(
+                company_id=company_id,
+                event_type="low_stock",
+                title="Low Stock Alert",
+                message=f"Product '{product.name}' has dropped below minimum stock level ({minimum}). Current: {current}",
+                severity="warning",
+                entity_type="product",
+                entity_id=product.id
+            )
 
     # ── Invoice Stock Movements ──────────────────────────────────────────
 
@@ -85,7 +109,8 @@ class InventoryService:
             raise ValidationError(f"Insufficient stock for product {product_id}. Available: {item.quantity_on_hand}, Requested: {quantity}")
 
         item.quantity_on_hand -= quantity
-        self._repo.adjust_product_stock(product_id, -quantity)
+        product = self._repo.adjust_product_stock(product_id, -quantity)
+        self._check_low_stock(company_id, product, -quantity)
 
         txn = StockTransaction(
             company_id=company_id,
@@ -175,7 +200,9 @@ class InventoryService:
         items_data = data.get("items") or []
         self._validate_vendor_bill_items(items_data)
 
+        import uuid
         bill = VendorBill(
+            id=str(uuid.uuid4()),
             company_id=company_id,
             vendor_id=vendor_id,
             bill_number=bill_number,
@@ -365,7 +392,10 @@ class InventoryService:
             line_taxable = quantity * cost
             line_tax = line_taxable * tax_rate / 100
             total = line_taxable + line_tax
+            import uuid
             bill.items.append(VendorBillItem(
+                id=str(uuid.uuid4()),
+                vendor_bill_id=bill.id,
                 company_id=bill.company_id,
                 product_id=product_id,
                 description=item_data.get("description"),
@@ -404,6 +434,7 @@ class InventoryService:
             inventory_item = self._get_or_create_item(bill.company_id, warehouse.id, item.product_id)
             inventory_item.quantity_on_hand += quantity
             product = self._repo.adjust_product_stock(item.product_id, quantity)
+            self._check_low_stock(bill.company_id, product, quantity)
             if direction > 0:
                 # Sync pricing from vendor bill to product master
                 if float(item.purchase_cost or 0) > 0:
@@ -506,7 +537,8 @@ class InventoryService:
             quantity = float(item.quantity or 0) * direction
             inventory_item = self._get_or_create_item(v_return.company_id, warehouse.id, item.product_id)
             inventory_item.quantity_on_hand += quantity
-            self._repo.adjust_product_stock(item.product_id, quantity)
+            product = self._repo.adjust_product_stock(item.product_id, quantity)
+            self._check_low_stock(v_return.company_id, product, quantity)
             
             txn = StockTransaction(
                 company_id=v_return.company_id,

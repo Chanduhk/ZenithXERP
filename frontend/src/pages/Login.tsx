@@ -32,7 +32,7 @@ export function Login() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div>
-        <label className="block text-sm font-medium text-slate-700">Username</label>
+        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Username</label>
         <div className="mt-1">
           <input 
             type="text" 
@@ -44,7 +44,7 @@ export function Login() {
         </div>
       </div>
       <div>
-        <label className="block text-sm font-medium text-slate-700">Password</label>
+        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Password</label>
         <div className="mt-1">
           <input 
             type="password" 
@@ -57,7 +57,7 @@ export function Login() {
       </div>
       
       {loginMutation.isError && (
-        <div className="text-red-500 text-sm">
+        <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md text-red-600 dark:text-red-400 text-sm">
           Login failed. Please check your credentials.
         </div>
       )}
@@ -72,7 +72,7 @@ export function Login() {
         </button>
       </div>
       
-      <div className="mt-6 text-center text-sm text-slate-600">
+      <div className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
         Don't have an account?{' '}
         <Link to="/register" className="font-medium text-blue-600 hover:text-blue-500">
           Sign Up

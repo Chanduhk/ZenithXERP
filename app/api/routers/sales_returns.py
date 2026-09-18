@@ -86,33 +86,3 @@ def cancel_sales_return(
     except ValidationError as e:
         raise HTTPException(status_code=422, detail=str(e))
 
-@router.get("/{return_id}/pdf", response_class=FileResponse)
-def get_sales_return_pdf(
-    return_id: str,
-    company_id: Annotated[str, Depends(get_company_context)],
-    container: Annotated[DIContainer, Depends(get_container)],
-):
-    """Generate and download the sales return PDF."""
-    return_service = container.resolve(SalesReturnService)
-    from app.services.pdf_service import PDFService
-    pdf_service = container.resolve(PDFService)
-    
-    try:
-        sr = return_service.get_return(return_id)
-        if sr.company_id != company_id:
-            raise HTTPException(status_code=403, detail="Not authorized to access this return")
-            
-        from app.repositories.company_repository import CompanyRepository
-        company_repo = container.resolve(CompanyRepository)
-        company = company_repo.get_by_id(company_id)
-            
-        pdf_path = pdf_service.generate_sales_return_pdf(sr, company)
-        
-        return FileResponse(
-            path=pdf_path,
-            media_type="application/pdf",
-            filename=f"Return_{sr.return_number.replace('/', '_')}.pdf",
-            background=BackgroundTask(os.remove, pdf_path)
-        )
-    except EntityNotFoundError as e:
-        raise HTTPException(status_code=404, detail=str(e))

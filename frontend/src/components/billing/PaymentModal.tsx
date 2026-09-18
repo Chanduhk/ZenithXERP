@@ -88,7 +88,7 @@ export function PaymentModal({ isOpen, onClose, invoiceId, invoiceNumber, balanc
             <Label htmlFor="payment_method">Payment Method *</Label>
             <select
               id="payment_method"
-              className="flex h-10 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+              className="flex h-10 w-full rounded-md border border-slate-300 bg-white dark:bg-[#111827] px-3 py-2 text-sm text-slate-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
               required

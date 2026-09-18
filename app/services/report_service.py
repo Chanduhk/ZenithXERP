@@ -55,29 +55,49 @@ class ReportService:
 
     def get_purchase_register(self, company_id: str, start_date: date, end_date: date) -> list[dict[str, Any]]:
         """Return GST purchase register (vendor bills) for the selected date range."""
+        from app.models.company import Company
+        from app.services.gst_service import GSTService
         with self._db.session() as session:
             rows = (
-                session.query(VendorBill, Vendor)
+                session.query(VendorBill, Vendor, Company)
                 .join(Vendor, VendorBill.vendor_id == Vendor.id)
+                .join(Company, VendorBill.company_id == Company.id)
                 .filter(VendorBill.company_id == company_id)
                 .filter(VendorBill.bill_date.between(start_date, end_date))
                 .order_by(VendorBill.bill_date.asc(), VendorBill.bill_number.asc())
                 .all()
             )
 
-            return [
-                {
+            results = []
+            for bill, vendor, company in rows:
+                vendor_gstin = bill.supplier_gstin or getattr(vendor, "gstin", "") or ""
+                company_gstin = company.gstin or ""
+                is_inter_state = GSTService.is_inter_state_supply(company_gstin, vendor_gstin)
+                tax_amount = float(bill.tax_amount or 0)
+                
+                if is_inter_state:
+                    igst = tax_amount
+                    cgst = 0.0
+                    sgst = 0.0
+                else:
+                    cgst = round(tax_amount / 2, 2)
+                    sgst = round(tax_amount - cgst, 2)
+                    igst = 0.0
+
+                results.append({
                     "bill_number": bill.bill_number,
                     "bill_date": bill.bill_date,
                     "vendor_name": vendor.name,
-                    "gstin": bill.supplier_gstin or getattr(vendor, "gstin", "") or "",
+                    "gstin": vendor_gstin,
                     "taxable_amount": float(bill.taxable_amount or 0),
-                    "tax_amount": float(bill.tax_amount or 0),
+                    "tax_amount": tax_amount,
+                    "cgst_amount": cgst,
+                    "sgst_amount": sgst,
+                    "igst_amount": igst,
                     "total_amount": float(bill.total_amount or 0),
                     "status": bill.status,
-                }
-                for bill, vendor in rows
-            ]
+                })
+            return results
 
     def get_return_report(self, company_id: str, start_date: date, end_date: date) -> list[dict[str, Any]]:
         """Return returns (credit/debit notes) for the selected date range."""
@@ -221,8 +241,8 @@ class ReportService:
                 "party_name": s["customer_name"],
                 "gstin": s["gstin"],
                 "type": "Sales",
-                "taxable_amount": s["subtotal"],
-                "tax_amount": s["cgst_amount"] + s["sgst_amount"] + s["igst_amount"],
+                "taxable_value": s["subtotal"],
+                "total_gst": s["cgst_amount"] + s["sgst_amount"] + s["igst_amount"],
                 "cgst": s["cgst_amount"],
                 "sgst": s["sgst_amount"],
                 "igst": s["igst_amount"],
@@ -235,11 +255,11 @@ class ReportService:
                 "party_name": p["vendor_name"],
                 "gstin": p["gstin"],
                 "type": "Purchase",
-                "taxable_amount": p["taxable_amount"],
-                "tax_amount": p["tax_amount"],
-                "cgst": 0.0, # VendorBill does not store breakdown
-                "sgst": 0.0,
-                "igst": 0.0,
+                "taxable_value": p["taxable_amount"],
+                "total_gst": p["tax_amount"],
+                "cgst": p["cgst_amount"],
+                "sgst": p["sgst_amount"],
+                "igst": p["igst_amount"],
             })
             
         results.sort(key=lambda x: (x["date"], x["document_number"]))

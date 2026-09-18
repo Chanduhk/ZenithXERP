@@ -15,7 +15,6 @@ from app.api.schemas.pagination import PaginatedResponse
 from app.core.di_container import DIContainer
 from app.core.exceptions import ValidationError, IntegrityError, EntityNotFoundError
 from app.services.inventory_service import InventoryService
-from app.services.pdf_service import PDFService
 
 router = APIRouter(tags=["Vendor Bills"])
 
@@ -165,34 +164,3 @@ def get_vendor_payments(
     except EntityNotFoundError:
         raise HTTPException(status_code=404, detail="Vendor bill not found")
 
-@router.get("/{bill_id}/pdf")
-def get_vendor_bill_pdf(
-    bill_id: str,
-    company_id: Annotated[str, Depends(get_company_context)],
-    container: Annotated[DIContainer, Depends(get_container)]
-):
-    inventory_service = container.resolve(InventoryService)
-    pdf_service = container.resolve(PDFService)
-    
-    from app.services.company_service import CompanyService
-    company_service = container.resolve(CompanyService)
-    
-    try:
-        bill = inventory_service.get_vendor_bill_for_print(bill_id)
-        if bill.company_id != company_id:
-            raise HTTPException(status_code=404, detail="Vendor bill not found")
-            
-        company = company_service.get_company(company_id)
-        
-        pdf_path = pdf_service.generate_vendor_bill_pdf(bill, company)
-        
-        with open(pdf_path, "rb") as f:
-            pdf_bytes = f.read()
-            
-        return StreamingResponse(
-            io.BytesIO(pdf_bytes),
-            media_type="application/pdf",
-            headers={"Content-Disposition": f'inline; filename="VendorBill_{bill.bill_number}.pdf"'}
-        )
-    except EntityNotFoundError:
-        raise HTTPException(status_code=404, detail="Vendor bill not found")

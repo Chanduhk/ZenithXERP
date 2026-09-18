@@ -100,7 +100,7 @@ export function ServiceForm({ initialData, onSubmit, onCancel, isLoading }: Serv
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-          <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 border-b pb-2">
+          <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2 border-b pb-2">
             Pricing & Taxation
           </div>
 

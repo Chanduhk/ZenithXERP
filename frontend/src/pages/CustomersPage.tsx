@@ -91,26 +91,26 @@ export default function CustomersPage() {
   };
 
   const columns: Column<Customer>[] = [
-    { key: 'name', header: 'Name', render: (c) => <span className="font-medium text-gray-900">{c.name}</span> },
-    { key: 'customer_type', header: 'Type', render: (c) => <span className="capitalize text-gray-500">{c.customer_type}</span> },
+    { key: 'name', header: 'Name', render: (c) => <span className="font-medium text-gray-900 dark:text-white">{c.name}</span> },
+    { key: 'customer_type', header: 'Type', render: (c) => <span className="capitalize text-gray-500 dark:text-gray-400 dark:text-gray-500">{c.customer_type}</span> },
     { key: 'email', header: 'Email' },
     { key: 'phone', header: 'Phone' },
     { key: 'billing_city', header: 'City', render: (c) => c.billing_city || '-' },
   ];
 
   if (!activeCompany) {
-    return <div className="p-8 text-center text-gray-500">Please select a company first.</div>;
+    return <div className="p-8 text-center text-gray-500 dark:text-gray-400 dark:text-gray-500">Please select a company first.</div>;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 flex items-center gap-2">
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
             <Users className="h-6 w-6 text-blue-600" />
             Customers
           </h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500">
             Manage your customers and clients
           </p>
         </div>
@@ -143,10 +143,10 @@ export default function CustomersPage() {
         actions={(item) => (
           <div className="flex items-center justify-end gap-2">
             <Button variant="ghost" size="icon" onClick={() => handleEdit(item)}>
-              <Edit className="h-4 w-4 text-gray-500 hover:text-blue-600" />
+              <Edit className="h-4 w-4 text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-blue-600" />
             </Button>
             <Button variant="ghost" size="icon" onClick={() => handleDelete(item)}>
-              <Trash2 className="h-4 w-4 text-gray-500 hover:text-red-600" />
+              <Trash2 className="h-4 w-4 text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-red-600" />
             </Button>
           </div>
         )}

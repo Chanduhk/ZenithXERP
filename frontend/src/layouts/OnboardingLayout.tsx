@@ -15,7 +15,7 @@ export function OnboardingLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 py-12">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-800/50 py-12">
       <Outlet />
     </div>
   );

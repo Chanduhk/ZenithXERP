@@ -3,6 +3,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { useCompanyStore } from '@/stores/companyStore';
 import { LogOut, Building, LayoutDashboard, Users, Truck, Package, Briefcase, FileText, Receipt, ShoppingCart, Settings } from 'lucide-react';
 import { FinancialCalculator } from '@/components/ui/FinancialCalculator';
+import { NotificationBell } from '@/components/ui/NotificationBell';
 
 export function AppLayout() {
   const location = useLocation();
@@ -27,7 +28,7 @@ export function AppLayout() {
   };
 
   return (
-    <div className="h-screen w-full flex overflow-hidden bg-slate-50">
+    <div className="h-screen w-full flex overflow-hidden bg-slate-50 dark:bg-slate-800/50 dark:bg-[#0F172A] transition-colors">
       {/* Sidebar */}
       <aside className="w-64 h-full bg-slate-900 text-white flex flex-col flex-shrink-0">
         <div className="p-4 text-xl font-bold border-b border-slate-700">
@@ -125,10 +126,10 @@ export function AppLayout() {
           {/* Settings */}
           <Link 
             to="/app/settings/company" 
-            className={`flex items-center space-x-2 p-2 rounded ${location.pathname.startsWith('/app/settings/company') ? 'bg-blue-600 text-white' : 'hover:bg-slate-800 text-slate-300 hover:text-white'}`}
+            className={`flex items-center space-x-2 p-2 rounded ${location.pathname.startsWith('/app/settings') ? 'bg-blue-600 text-white' : 'hover:bg-slate-800 text-slate-300 hover:text-white'}`}
           >
             <Settings size={20} />
-            <span>Company Setup</span>
+            <span>Settings</span>
           </Link>
         </nav>
         
@@ -142,7 +143,7 @@ export function AppLayout() {
           </div>
           
           <div className="flex items-center justify-between">
-            <Link to="/app/profile" className="truncate pr-2 text-sm flex-1 hover:text-blue-300 transition-colors">
+            <Link to="/app/settings/profile" className="truncate pr-2 text-sm flex-1 hover:text-blue-300 transition-colors">
               {user?.username}
             </Link>
             <div className="flex items-center space-x-2">
@@ -156,10 +157,13 @@ export function AppLayout() {
 
       {/* Main Content */}
       <main className="flex-1 h-full flex flex-col min-w-0 relative">
-        <header className="bg-white shadow-sm h-16 flex-shrink-0 flex items-center px-6">
-          <h1 className="text-xl font-semibold text-slate-800 capitalize">
+        <header className="bg-white dark:bg-[#111827] dark:bg-[#0B1220] shadow-sm dark:border-b dark:border-slate-800 h-16 flex-shrink-0 flex items-center justify-between px-6 transition-colors">
+          <h1 className="text-xl font-semibold text-slate-800 dark:text-slate-200 dark:text-slate-100 capitalize">
             {location.pathname.split('/')[2] || 'Dashboard'}
           </h1>
+          <div className="flex items-center space-x-4">
+            <NotificationBell />
+          </div>
         </header>
         
         <div className="flex-1 overflow-y-auto p-6 relative">

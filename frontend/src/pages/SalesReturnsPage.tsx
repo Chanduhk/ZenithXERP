@@ -8,6 +8,7 @@ import { DataTable, type Column } from '@/components/master-data/DataTable';
 import { Button } from '@/components/ui/button';
 import type { SalesReturn } from '@/api/salesReturns';
 import { formatCurrency } from '@/lib/utils';
+import { formatDate } from '@/utils/dateUtils';
 
 export default function SalesReturnsPage() {
   const navigate = useNavigate();
@@ -43,30 +44,30 @@ export default function SalesReturnsPage() {
 
   const columns: Column<SalesReturn>[] = [
     { key: 'return_number', header: 'Return Number', render: (r) => <span className="font-medium text-brand-600">{r.return_number}</span> },
-    { key: 'return_date', header: 'Date', render: (r) => new Date(r.return_date).toLocaleDateString() },
+    { key: 'return_date', header: 'Date', render: (r) => formatDate(r.return_date) },
     { key: 'customer', header: 'Customer', render: (r) => r.customer?.name || 'Unknown' },
     { key: 'status', header: 'Status', render: (r) => (
       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize
         ${r.status === 'posted' ? 'bg-green-100 text-green-800' : 
           r.status === 'cancelled' ? 'bg-red-100 text-red-800' : 
-          'bg-gray-100 text-gray-800'}`}
+          'bg-gray-100 text-gray-800 dark:text-gray-200'}`}
       >
         {r.status}
       </span>
     ) },
-    { key: 'total_amount', header: 'Amount', render: (r) => <span className="font-medium text-gray-900">{formatCurrency(r.total_amount)}</span> },
+    { key: 'total_amount', header: 'Amount', render: (r) => <span className="font-medium text-gray-900 dark:text-white">{formatCurrency(r.total_amount)}</span> },
   ];
 
   if (!activeCompany) {
-    return <div className="p-6 text-center text-gray-500">Please select a company to view sales returns.</div>;
+    return <div className="p-6 text-center text-gray-500 dark:text-gray-400 dark:text-gray-500">Please select a company to view sales returns.</div>;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Sales Returns</h1>
-          <p className="text-sm text-gray-500 mt-1">Manage customer returns and refunds</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Sales Returns</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500 mt-1">Manage customer returns and refunds</p>
         </div>
         <Button onClick={handleCreate} className="flex items-center gap-2">
           <Plus className="w-4 h-4" />
@@ -74,16 +75,16 @@ export default function SalesReturnsPage() {
         </Button>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-4 border-b border-gray-200 flex flex-col sm:flex-row gap-4 justify-between items-center bg-gray-50/50 rounded-t-xl">
+      <div className="bg-white dark:bg-[#111827] rounded-xl shadow-sm border border-gray-200 dark:border-slate-800">
+        <div className="p-4 border-b border-gray-200 dark:border-slate-800 flex flex-col sm:flex-row gap-4 justify-between items-center bg-gray-50 dark:bg-slate-800/50/50 rounded-t-xl">
           <div className="relative w-full sm:w-96">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500" />
             <input
               type="text"
               placeholder="Search returns..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-white"
+              className="w-full pl-9 pr-4 py-2 border border-gray-300 dark:border-slate-700 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-white dark:bg-[#111827]"
             />
           </div>
         </div>
@@ -106,7 +107,7 @@ export default function SalesReturnsPage() {
             onPageChange={setPage}
             actions={(r) => (
               <div className="flex items-center justify-end gap-2">
-                <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); handleView(r); }} className="text-gray-600">
+                <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); handleView(r); }} className="text-gray-600 dark:text-gray-300">
                   <Eye className="w-4 h-4" />
                 </Button>
               </div>

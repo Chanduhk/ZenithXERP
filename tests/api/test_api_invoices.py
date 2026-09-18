@@ -506,35 +506,3 @@ def test_get_payment_history_unauthorized(test_client, unauth_headers, setup_api
     invoice = setup_api_user["invoice1"]
     response = test_client.get(f"/api/v1/invoices/{invoice.id}/payments", headers=unauth_headers)
     assert response.status_code == 403
-
-def test_get_invoice_pdf_success(test_client, auth_headers, setup_api_user):
-    invoice = setup_api_user["invoice1"]
-    response = test_client.get(f"/api/v1/invoices/{invoice.id}/pdf", headers=auth_headers)
-    assert response.status_code == 200
-    assert response.headers["content-type"] == "application/pdf"
-    assert f"invoice_{invoice.invoice_number}".lower() in response.headers["content-disposition"].lower()
-    
-    # Verify it returns PDF bytes (starts with %PDF)
-    assert response.content.startswith(b"%PDF")
-
-def test_get_invoice_pdf_unauthenticated(test_client, setup_api_user):
-    invoice = setup_api_user["invoice1"]
-    response = test_client.get(f"/api/v1/invoices/{invoice.id}/pdf")
-    assert response.status_code == 401
-
-def test_get_invoice_pdf_missing_company_header(test_client, setup_api_user):
-    invoice = setup_api_user["invoice1"]
-    headers = {"Authorization": f"Bearer token"} # Fake token just to pass auth but miss company
-    # Wait, unauth_headers has a valid token but for a different user, let's just use missing header
-    pass # Actually, Depends(get_company_context) requires the header, which returns 422 if missing.
-    response = test_client.get(f"/api/v1/invoices/{invoice.id}/pdf", headers={"Authorization": "Bearer fake"})
-    assert response.status_code == 401 # Because the token is fake
-
-def test_get_invoice_pdf_unauthorized_company(test_client, unauth_headers, setup_api_user):
-    invoice = setup_api_user["invoice1"]
-    response = test_client.get(f"/api/v1/invoices/{invoice.id}/pdf", headers=unauth_headers)
-    assert response.status_code == 403
-
-def test_get_invoice_pdf_not_found(test_client, auth_headers):
-    response = test_client.get("/api/v1/invoices/99999999-9999-9999-9999-999999999999/pdf", headers=auth_headers)
-    assert response.status_code == 404

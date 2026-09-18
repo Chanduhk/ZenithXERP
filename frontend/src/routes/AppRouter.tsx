@@ -34,8 +34,16 @@ import VendorReturnViewPage from '@/pages/purchases/VendorReturnViewPage';
 import ReportsDashboard from '@/pages/reports/ReportsDashboard';
 
 // Settings
+import SettingsLayout from '@/layouts/SettingsLayout';
 import CompanySetupPage from '@/pages/CompanySetupPage';
 import UserProfilePage from '@/pages/UserProfilePage';
+import AppearancePage from '@/pages/AppearancePage';
+import AboutPage from '@/pages/AboutPage';
+import IntegrationsPage from '@/pages/settings/IntegrationsPage';
+import BackupSettingsPage from '@/pages/settings/BackupSettingsPage';
+
+import { PrintInvoice } from '@/pages/print/PrintInvoice';
+import { PrintQuotation } from '@/pages/print/PrintQuotation';
 
 export function AppRouter() {
   return (
@@ -49,17 +57,28 @@ export function AppRouter() {
           <Route path="/register" element={<Register />} />
           <Route path="/companies" element={<CompanySelect />} />
         </Route>
-
         {/* Onboarding routes */}
         <Route element={<OnboardingLayout />}>
           <Route path="/onboarding/company" element={<CompanySetupPage />} />
         </Route>
 
+        {/* Isolated print routes for backend Playwright rendering */}
+        <Route path="/print/invoice/:id" element={<PrintInvoice />} />
+        <Route path="/print/quotation/:id" element={<PrintQuotation />} />
+
         {/* App routes */}
         <Route path="/app" element={<AppLayout />}>
           <Route path="dashboard" element={<Dashboard />} />
-          <Route path="profile" element={<UserProfilePage />} />
-          <Route path="settings/company" element={<CompanySetupPage />} />
+
+          <Route path="settings" element={<SettingsLayout />}>
+            <Route index element={<Navigate to="company" replace />} />
+            <Route path="company" element={<CompanySetupPage />} />
+            <Route path="integrations" element={<IntegrationsPage />} />
+            <Route path="backups" element={<BackupSettingsPage />} />
+            <Route path="appearance" element={<AppearancePage />} />
+            <Route path="profile" element={<UserProfilePage />} />
+            <Route path="about" element={<AboutPage />} />
+          </Route>
           <Route path="customers" element={<CustomersPage />} />
           <Route path="vendors" element={<VendorsPage />} />
           <Route path="products" element={<ProductsPage />} />

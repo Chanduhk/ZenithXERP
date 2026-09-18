@@ -36,21 +36,30 @@ export const convertQuotationToInvoice = async (id: string): Promise<any> => { /
   return data;
 };
 
-export const getQuotationPdf = async (id: string): Promise<Blob> => {
-  const { data } = await apiClient.get(`/quotations/${id}/pdf`, {
-    responseType: 'blob',
-  });
-  return data;
-};
-
 export const previewQuotation = async (quotationData: QuotationCreate): Promise<Quotation> => {
   const { data } = await apiClient.post<Quotation>('/quotations/preview', quotationData);
   return data;
 };
 
-export const previewQuotationPdf = async (quotationData: QuotationCreate): Promise<Blob> => {
-  const { data } = await apiClient.post('/quotations/preview-pdf', quotationData, {
-    responseType: 'blob',
-  });
+export const getPdfBlob = async (id: string): Promise<Blob> => {
+  const response = await apiClient.get(`/quotations/${id}/pdf`, { responseType: 'blob' });
+  return new Blob([response.data], { type: 'application/pdf' });
+};
+
+export const downloadPdf = async (id: string, fileName: string): Promise<void> => {
+  const blob = await getPdfBlob(id);
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', fileName);
+  document.body.appendChild(link);
+  link.click();
+  link.parentNode?.removeChild(link);
+  setTimeout(() => window.URL.revokeObjectURL(url), 100);
+};
+
+export const getShareLink = async (id: string): Promise<{ share_url: string; expires_at: string }> => {
+  const { data } = await apiClient.post<{ share_url: string; expires_at: string }>(`/quotations/${id}/share-link`);
   return data;
 };
+

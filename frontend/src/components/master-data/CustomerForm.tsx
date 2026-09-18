@@ -109,7 +109,7 @@ export function CustomerForm({ initialData, onSubmit, onCancel, isLoading }: Cus
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Core Information */}
-        <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 border-b pb-2">
+        <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2 border-b pb-2">
           General Information
         </div>
 
@@ -154,7 +154,7 @@ export function CustomerForm({ initialData, onSubmit, onCancel, isLoading }: Cus
         </div>
 
         {/* Contact Information */}
-        <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 border-b pb-2 mt-4">
+        <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2 border-b pb-2 mt-4">
           Contact Details
         </div>
 
@@ -174,6 +174,11 @@ export function CustomerForm({ initialData, onSubmit, onCancel, isLoading }: Cus
         </div>
 
         <div className="space-y-1">
+          <Label htmlFor="alternate_mobile">Alternate Mobile</Label>
+          <Input id="alternate_mobile" name="alternate_mobile" value={formData.alternate_mobile || ''} onChange={handleChange} />
+        </div>
+
+        <div className="space-y-1">
           <Label htmlFor="phone">Phone</Label>
           <Input id="phone" name="phone" value={formData.phone || ''} onChange={handleChange} />
         </div>
@@ -184,7 +189,7 @@ export function CustomerForm({ initialData, onSubmit, onCancel, isLoading }: Cus
         </div>
 
         {/* Address Information */}
-        <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 border-b pb-2 mt-4">
+        <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2 border-b pb-2 mt-4">
           Billing Address
         </div>
 
@@ -225,14 +230,14 @@ export function CustomerForm({ initialData, onSubmit, onCancel, isLoading }: Cus
             name="shipping_same_as_billing" 
             checked={formData.shipping_same_as_billing || false} 
             onChange={handleChange}
-            className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            className="w-4 h-4 rounded border-gray-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500"
           />
           <Label htmlFor="shipping_same_as_billing" className="mb-0 cursor-pointer">Shipping Address same as Billing Address</Label>
         </div>
 
         {!formData.shipping_same_as_billing && (
           <>
-            <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 border-b pb-2 mt-2">
+            <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2 border-b pb-2 mt-2">
               Shipping Address
             </div>
 
@@ -269,7 +274,7 @@ export function CustomerForm({ initialData, onSubmit, onCancel, isLoading }: Cus
         )}
 
         {/* Financial Information */}
-        <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 border-b pb-2 mt-4">
+        <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2 border-b pb-2 mt-4">
           Financial & Credit
         </div>
 
@@ -291,6 +296,18 @@ export function CustomerForm({ initialData, onSubmit, onCancel, isLoading }: Cus
         <div className="space-y-1">
           <Label htmlFor="payment_terms">Payment Terms</Label>
           <Input id="payment_terms" name="payment_terms" value={formData.payment_terms || ''} onChange={handleChange} />
+        </div>
+
+        <div className="space-y-1 col-span-1 md:col-span-2">
+          <Label htmlFor="notes">Notes</Label>
+          <textarea 
+            id="notes" 
+            name="notes" 
+            value={formData.notes || ''} 
+            onChange={handleChange}
+            rows={3}
+            className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          />
         </div>
 
       </div>

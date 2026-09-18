@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Plus, Save } from 'lucide-react';
-import { createQuotation, getQuotation, updateQuotation, previewQuotation, previewQuotationPdf } from '@/api/quotations';
+import { createQuotation, getQuotation, updateQuotation, previewQuotation } from '@/api/quotations';
 import { customerApi } from '@/api/customers';
 import { productApi } from '@/api/products';
 import { serviceApi } from '@/api/services';
@@ -26,6 +26,7 @@ export default function QuotationFormPage() {
   const [status, setStatus] = useState<QuotationStatus>(QuotationStatus.DRAFT);
   const [notes, setNotes] = useState('');
   const [termsAndConditions, setTermsAndConditions] = useState('');
+  const [projectId, setProjectId] = useState('');
   const [items, setItems] = useState<QuotationItemCreate[]>([
     { description: '', quantity: 1, unit: 'Nos', unit_price: 0, tax_rate: 18 }
   ]);
@@ -49,6 +50,7 @@ export default function QuotationFormPage() {
       if (existingQuotation.status) setStatus(existingQuotation.status);
       setNotes(existingQuotation.notes || '');
       setTermsAndConditions(existingQuotation.terms_and_conditions || '');
+      setProjectId(existingQuotation.project_id || '');
       
       const loadedItems: QuotationItemCreate[] = [];
       existingQuotation.rooms?.forEach(room => {
@@ -230,9 +232,10 @@ export default function QuotationFormPage() {
       customer_id: customerId,
       document_type: DocumentType.QUOTATION,
       document_date: documentDate,
-      valid_until: validUntil || null,
+      valid_until: validUntil || undefined,
       notes,
       terms_and_conditions: termsAndConditions,
+      project_id: projectId || undefined,
       items: validItems.map(item => ({
         product_id: item.product_id,
         service_id: item.service_id,
@@ -269,27 +272,6 @@ export default function QuotationFormPage() {
     }
   };
 
-  const handlePreviewPdf = async () => {
-    const payload = getPayload();
-    if (!payload) {
-      alert("Please ensure customer and items are properly filled out.");
-      return;
-    }
-    
-    try {
-      const blob = await previewQuotationPdf(payload as QuotationCreate);
-      if (blob.type === 'application/json') {
-        const text = await blob.text();
-        const json = JSON.parse(text);
-        throw new Error(json.detail || "Failed to generate preview PDF");
-      }
-      const url = URL.createObjectURL(blob);
-      window.open(url, '_blank');
-      // Let browser clean up object URL on close
-    } catch (error: any) {
-      alert(error.message || "Unable to generate quotation preview.");
-    }
-  };
 
   // Debounce API calls for preview JSON
   useEffect(() => {
@@ -315,23 +297,24 @@ export default function QuotationFormPage() {
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Button variant="outline" size="icon" onClick={() => navigate('/app/quotations')} className="bg-white">
+          <Button variant="outline" size="icon" onClick={() => navigate('/app/quotations')} className="bg-white dark:bg-[#111827]">
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
               {isEdit ? 'Edit Quotation' : 'New Quotation'}
             </h1>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               {isEdit ? 'Update existing quotation' : 'Create a professional quotation or estimate'}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <Button 
-            onClick={handlePreviewPdf} 
+            disabled
+            title="Quotation PDF preview temporarily unavailable (template rebuild in progress)"
             variant="outline"
-            className="bg-white"
+            className="bg-white dark:bg-[#111827] text-gray-400 dark:text-gray-500 cursor-not-allowed"
           >
             Preview Quotation
           </Button>
@@ -359,14 +342,14 @@ export default function QuotationFormPage() {
       )}
 
       {/* Main Grid Area */}
-      <div className={`bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden flex flex-col ${isConverted ? 'opacity-70 pointer-events-none' : ''}`}>
+      <div className={`bg-white dark:bg-[#111827] rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col ${isConverted ? 'opacity-70 pointer-events-none' : ''}`}>
         {/* Customer & Header Info */}
-        <div className="p-4 border-b border-slate-200 bg-slate-50/50">
+        <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50/50">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div className="col-span-1">
-              <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Customer *</label>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">Customer *</label>
               <select
-                className="w-full border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm p-2 border bg-white"
+                className="w-full border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm p-2 border bg-white dark:bg-[#111827]"
                 value={customerId}
                 onChange={(e) => setCustomerId(e.target.value)}
                 required
@@ -377,12 +360,12 @@ export default function QuotationFormPage() {
                 ))}
               </select>
               {selectedCustomer && (
-                <div className="mt-2 text-xs text-slate-500 bg-white p-2 rounded border border-slate-100">
-                  <div className="font-medium text-slate-700">{selectedCustomer.name}</div>
+                <div className="mt-2 text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-[#111827] p-2 rounded border border-slate-100">
+                  <div className="font-medium text-slate-700 dark:text-slate-300">{selectedCustomer.name}</div>
                   {selectedCustomer.customer_code && <div>Code: {selectedCustomer.customer_code}</div>}
                   {selectedCustomer.gstin && (
                     <div className="mt-1">
-                      GSTIN: <span className="font-medium text-slate-700">{selectedCustomer.gstin}</span>
+                      GSTIN: <span className="font-medium text-slate-700 dark:text-slate-300">{selectedCustomer.gstin}</span>
                     </div>
                   )}
                   {!selectedCustomer.gstin && (
@@ -395,10 +378,10 @@ export default function QuotationFormPage() {
             </div>
 
             <div className="col-span-1">
-              <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Quotation Date *</label>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">Quotation Date *</label>
               <input
                 type="date"
-                className="w-full border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm p-2 border bg-white"
+                className="w-full border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm p-2 border bg-white dark:bg-[#111827]"
                 value={documentDate}
                 onChange={(e) => setDocumentDate(e.target.value)}
                 required
@@ -406,19 +389,19 @@ export default function QuotationFormPage() {
             </div>
 
             <div className="col-span-1">
-              <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Valid Until</label>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">Valid Until</label>
               <input
                 type="date"
-                className="w-full border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm p-2 border bg-white"
+                className="w-full border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm p-2 border bg-white dark:bg-[#111827]"
                 value={validUntil}
                 onChange={(e) => setValidUntil(e.target.value)}
               />
             </div>
 
             <div className="col-span-1">
-              <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Status</label>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">Status</label>
               <select
-                className="w-full border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm p-2 border bg-white"
+                className="w-full border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm p-2 border bg-white dark:bg-[#111827]"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as QuotationStatus)}
                 disabled={!isEdit}
@@ -427,6 +410,17 @@ export default function QuotationFormPage() {
                   <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' ')}</option>
                 ))}
               </select>
+            </div>
+
+            <div className="col-span-1">
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1">Project ID</label>
+              <input
+                type="text"
+                className="w-full border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm p-2 border bg-white dark:bg-[#111827]"
+                value={projectId}
+                onChange={(e) => setProjectId(e.target.value)}
+                placeholder="Project reference"
+              />
             </div>
           </div>
         </div>
@@ -467,11 +461,11 @@ export default function QuotationFormPage() {
         </div>
         
         {/* Notes & Terms Section */}
-        <div className="p-4 border-t border-slate-200 bg-white grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Notes</label>
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Notes</label>
             <textarea
-              className="w-full border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm p-3 border bg-white resize-y"
+              className="w-full border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm p-3 border bg-white dark:bg-[#111827] resize-y"
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -479,9 +473,9 @@ export default function QuotationFormPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2">Terms and Conditions</label>
+            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Terms and Conditions</label>
             <textarea
-              className="w-full border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm p-3 border bg-white resize-y"
+              className="w-full border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm p-3 border bg-white dark:bg-[#111827] resize-y"
               rows={3}
               value={termsAndConditions}
               onChange={(e) => setTermsAndConditions(e.target.value)}
@@ -491,38 +485,38 @@ export default function QuotationFormPage() {
         </div>
 
         {/* Grid Footer Actions & Totals */}
-        <div className="bg-slate-50 border-t border-slate-200 p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <Button 
             type="button" 
             variant="outline" 
             size="sm" 
             onClick={handleAddItem}
-            className="text-blue-600 border-blue-200 hover:bg-blue-50 bg-white"
+            className="text-blue-600 border-blue-200 hover:bg-blue-50 bg-white dark:bg-[#111827]"
           >
             <Plus className="h-4 w-4 mr-1" />
             Add Line
           </Button>
 
-          <div className="w-full md:w-1/3 bg-white rounded-md border border-slate-200 p-4 shadow-sm relative">
+          <div className="w-full md:w-1/3 bg-white dark:bg-[#111827] rounded-md border border-slate-200 dark:border-slate-800 p-4 shadow-sm relative">
             {isPreviewLoading && (
-              <div className="absolute inset-0 bg-white/50 flex items-center justify-center rounded-lg z-10">
-                <div className="text-sm text-slate-500 font-medium">Calculating...</div>
+              <div className="absolute inset-0 bg-white dark:bg-[#111827]/50 flex items-center justify-center rounded-lg z-10">
+                <div className="text-sm text-slate-500 dark:text-slate-400 font-medium">Calculating...</div>
               </div>
             )}
             <div className="space-y-1 text-sm min-w-[200px]">
-              <div className="flex justify-between text-slate-500">
+              <div className="flex justify-between text-slate-500 dark:text-slate-400">
                 <span>Subtotal</span>
                 <span className="font-mono font-medium">₹{(previewData?.subtotal || 0).toFixed(2)}</span>
               </div>
               
               {(previewData?.discount_amount || 0) > 0 && (
-                <div className="flex justify-between text-slate-500 text-red-500">
+                <div className="flex justify-between text-slate-500 dark:text-slate-400 text-red-500">
                   <span>Discount</span>
                   <span className="font-mono font-medium">-₹{(previewData?.discount_amount || 0).toFixed(2)}</span>
                 </div>
               )}
 
-              <div className="flex justify-between text-slate-500">
+              <div className="flex justify-between text-slate-500 dark:text-slate-400">
                 <span>Taxable Amount</span>
                 <span className="font-mono font-medium">
                   ₹{((previewData?.subtotal || 0) - (previewData?.discount_amount || 0)).toFixed(2)}
@@ -530,35 +524,35 @@ export default function QuotationFormPage() {
               </div>
               
               {(previewData?.cgst_total || 0) > 0 && (
-                <div className="flex justify-between text-slate-500">
+                <div className="flex justify-between text-slate-500 dark:text-slate-400">
                   <span>CGST</span>
                   <span className="font-mono font-medium">₹{(previewData?.cgst_total || 0).toFixed(2)}</span>
                 </div>
               )}
               {(previewData?.sgst_total || 0) > 0 && (
-                <div className="flex justify-between text-slate-500">
+                <div className="flex justify-between text-slate-500 dark:text-slate-400">
                   <span>SGST</span>
                   <span className="font-mono font-medium">₹{(previewData?.sgst_total || 0).toFixed(2)}</span>
                 </div>
               )}
               {(previewData?.igst_total || 0) > 0 && (
-                <div className="flex justify-between text-slate-500">
+                <div className="flex justify-between text-slate-500 dark:text-slate-400">
                   <span>IGST</span>
                   <span className="font-mono font-medium">₹{(previewData?.igst_total || 0).toFixed(2)}</span>
                 </div>
               )}
               
-              <div className="flex justify-between text-slate-500">
+              <div className="flex justify-between text-slate-500 dark:text-slate-400">
                 <span>Round Off</span>
                 <span className="font-mono font-medium">₹{(previewData?.round_off || 0).toFixed(2)}</span>
               </div>
               
-              <div className="pt-2 mt-2 border-t border-slate-100 flex justify-between font-bold text-slate-900 text-lg">
+              <div className="pt-2 mt-2 border-t border-slate-100 flex justify-between font-bold text-slate-900 dark:text-white text-lg">
                 <span>Total</span>
                 <span className="font-mono">₹{(previewData?.grand_total || 0).toFixed(2)}</span>
               </div>
               
-              <div className="text-xs text-slate-500 pt-1 capitalize text-right">
+              <div className="text-xs text-slate-500 dark:text-slate-400 pt-1 capitalize text-right">
                 {previewData?.amount_in_words}
               </div>
             </div>

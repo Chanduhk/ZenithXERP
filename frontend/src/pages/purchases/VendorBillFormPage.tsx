@@ -287,10 +287,10 @@ export default function VendorBillFormPage() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
               {isEdit ? 'Edit Vendor Bill' : 'Create Vendor Bill'}
             </h1>
-            <p className="text-sm text-gray-500 mt-1">Fill in bill details and add items to receive stock.</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500 mt-1">Fill in bill details and add items to receive stock.</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -304,7 +304,7 @@ export default function VendorBillFormPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg border shadow-sm p-6 space-y-6">
+      <div className="bg-white dark:bg-[#111827] rounded-lg border shadow-sm p-6 space-y-6">
         <h2 className="text-lg font-semibold border-b pb-2">Bill Header</h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <div className="space-y-2">
@@ -372,7 +372,7 @@ export default function VendorBillFormPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg border shadow-sm p-6 space-y-6 overflow-hidden">
+      <div className="bg-white dark:bg-[#111827] rounded-lg border shadow-sm p-6 space-y-6 overflow-hidden">
         <h2 className="text-lg font-semibold border-b pb-2">Line Items</h2>
         <div className="overflow-x-auto min-w-full">
           <table className="w-full text-left border-collapse min-w-[800px] border rounded-md">
@@ -410,7 +410,7 @@ export default function VendorBillFormPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-lg border shadow-sm p-6 space-y-4">
+        <div className="bg-white dark:bg-[#111827] rounded-lg border shadow-sm p-6 space-y-4">
           <h2 className="text-lg font-semibold border-b pb-2">Notes & Adjustments</h2>
           <div className="space-y-2">
             <Label htmlFor="notes">Internal Notes</Label>
@@ -448,24 +448,24 @@ export default function VendorBillFormPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border shadow-sm p-6">
+        <div className="bg-white dark:bg-[#111827] rounded-lg border shadow-sm p-6">
           <h2 className="text-lg font-semibold border-b pb-4 mb-4">Bill Totals</h2>
           
           <div className="space-y-3 relative">
             {isPreviewLoading && (
-              <div className="absolute inset-0 bg-white/50 flex items-center justify-center z-10">
+              <div className="absolute inset-0 bg-white dark:bg-[#111827]/50 flex items-center justify-center z-10">
                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-brand-600"></div>
               </div>
             )}
             
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Taxable Amount:</span>
-              <span className="font-medium text-gray-900">{formatCurrency(previewData?.taxable_amount)}</span>
+              <span className="text-gray-600 dark:text-gray-300">Taxable Amount:</span>
+              <span className="font-medium text-gray-900 dark:text-white">{formatCurrency(previewData?.taxable_amount)}</span>
             </div>
             
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Total Tax:</span>
-              <span className="font-medium text-gray-900">{formatCurrency(previewData?.tax_amount)}</span>
+              <span className="text-gray-600 dark:text-gray-300">Total Tax:</span>
+              <span className="font-medium text-gray-900 dark:text-white">{formatCurrency(previewData?.tax_amount)}</span>
             </div>
 
             {(parseFloat(creditAmount) > 0 || parseFloat(debitAmount) > 0) && (
@@ -482,13 +482,13 @@ export default function VendorBillFormPage() {
             )}
             
             <div className="border-t pt-3 mt-3 flex justify-between items-center">
-              <span className="text-base font-bold text-gray-900">Grand Total:</span>
+              <span className="text-base font-bold text-gray-900 dark:text-white">Grand Total:</span>
               <span className="text-xl font-bold text-brand-600">{formatCurrency(previewData?.total_amount)}</span>
             </div>
 
             {isEdit && (
               <div className="flex justify-between items-center pt-2">
-                <span className="text-sm font-medium text-gray-600">Balance Due:</span>
+                <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Balance Due:</span>
                 <span className={`text-sm font-bold ${previewData?.balance_due && previewData.balance_due > 0 ? 'text-orange-600' : 'text-green-600'}`}>
                   {formatCurrency(previewData?.balance_due)}
                 </span>

@@ -49,6 +49,10 @@ class Product(BaseEntity):
     track_inventory: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1", nullable=False)
     opening_stock: Mapped[float] = mapped_column(Float, nullable=False, default=0.0, server_default="0")
     current_stock: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    minimum_stock_level: Mapped[float] = mapped_column(
+        Float, nullable=False, default=0.0, server_default="0",
+        comment="Alert threshold: notify when current_stock <= this value",
+    )
     reorder_level: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     maximum_stock: Mapped[float] = mapped_column(Float, nullable=False, default=0.0, server_default="0")
 

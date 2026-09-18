@@ -68,25 +68,3 @@ export const cancelVendorReturn = async (id: string): Promise<VendorReturn> => {
   return response.data;
 };
 
-export const downloadVendorReturnPdf = async (id: string, documentNumber: string): Promise<void> => {
-  const response = await apiClient.get(`/vendor-returns/${id}/pdf`, {
-    responseType: 'blob',
-  });
-  
-  const blob = new Blob([response.data], { type: 'application/pdf' });
-  const url = window.URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.setAttribute('download', `VendorReturn_${documentNumber.replace('/', '_')}.pdf`);
-  document.body.appendChild(link);
-  link.click();
-  link.parentNode?.removeChild(link);
-  window.URL.revokeObjectURL(url);
-};
-
-export const getVendorReturnPdf = async (id: string): Promise<Blob> => {
-  const response = await apiClient.get(`/vendor-returns/${id}/pdf`, {
-    responseType: 'blob',
-  });
-  return new Blob([response.data], { type: 'application/pdf' });
-};

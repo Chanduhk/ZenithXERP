@@ -38,6 +38,11 @@ from app.models.project_costing import ProjectCost
 from app.models.invoice import Invoice, InvoiceItem, Payment, EWayBill, SalesReturn, SalesReturnItem
 from app.models.inventory import Warehouse, InventoryItem, StockTransaction, PurchaseOrder, PurchaseOrderItem, VendorPayment, VendorBill, VendorBillItem, VendorReturn, VendorReturnItem
 
+# Phase 4: Integrations & Communications
+from app.models.integration_connection import IntegrationConnection
+from app.models.communication_log import CommunicationLog
+from app.models.notification_preference import NotificationPreference
+
 __all__ = [
     "ApiUser",
     "ApiUserCompanyAccess",
@@ -85,4 +90,7 @@ __all__ = [
     "EWayBill",
     "SalesReturn",
     "SalesReturnItem",
+    "IntegrationConnection",
+    "CommunicationLog",
+    "NotificationPreference",
 ]

@@ -19,8 +19,10 @@ class ApiAuthProvider:
         self._api_user_repo = api_user_repo
 
     def authenticate(self, identifier: str, credential: str) -> bool:
-        """Authenticate an API user by username and password."""
+        """Authenticate an API user by username or email and password."""
         user = self._api_user_repo.find_by_username(identifier)
+        if not user:
+            user = self._api_user_repo.find_by_email(identifier)
         if not user:
             logger.warning(f"API Authentication failed: Unknown user '{identifier}'")
             return False
@@ -36,6 +38,8 @@ class ApiAuthProvider:
     def get_user_claims(self, identifier: str) -> dict:
         """Get standard claims to embed in the API JWT."""
         user = self._api_user_repo.find_by_username(identifier)
+        if not user:
+            user = self._api_user_repo.find_by_email(identifier)
         if not user:
             return {}
             

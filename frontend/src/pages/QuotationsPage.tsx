@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { FileText, Plus, Eye, Trash2, Copy, FileOutput, Edit } from 'lucide-react';
-import { getQuotations, deleteQuotation, duplicateQuotation, getQuotationPdf, convertQuotationToInvoice } from '@/api/quotations';
+import { getQuotations, deleteQuotation, duplicateQuotation, convertQuotationToInvoice } from '@/api/quotations';
 import { useCompanyStore } from '@/stores/companyStore';
 import { DataTable, type Column } from '@/components/master-data/DataTable';
 import { ConfirmationDialog } from '@/components/master-data/ConfirmationDialog';
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import type { Quotation } from '@/types/quotation';
 import { QuotationStatus } from '@/types/quotation';
 import { formatCurrency } from '@/lib/utils';
+import { formatDate } from '@/utils/dateUtils';
 
 export default function QuotationsPage() {
   const navigate = useNavigate();
@@ -96,39 +97,25 @@ export default function QuotationsPage() {
     }
   };
 
-  const handleExportPDF = async (quotation: Quotation) => {
-    try {
-      const blob = await getQuotationPdf(quotation.id);
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Quotation_${quotation.document_number}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Failed to export PDF:', error);
-    }
-  };
 
   const getStatusColor = (status: QuotationStatus) => {
     switch (status) {
-      case QuotationStatus.DRAFT: return 'bg-gray-100 text-gray-800';
+      case QuotationStatus.DRAFT: return 'bg-gray-100 text-gray-800 dark:text-gray-200';
       case QuotationStatus.SENT: return 'bg-blue-100 text-blue-800';
       case QuotationStatus.ACCEPTED: return 'bg-green-100 text-green-800';
       case QuotationStatus.REJECTED: return 'bg-red-100 text-red-800';
       case QuotationStatus.EXPIRED: return 'bg-orange-100 text-orange-800';
       case QuotationStatus.CONVERTED_TO_INVOICE: return 'bg-purple-100 text-purple-800';
-      default: return 'bg-gray-100 text-gray-800';
+      default: return 'bg-gray-100 text-gray-800 dark:text-gray-200';
     }
   };
 
 
 
   const columns: Column<Quotation>[] = [
-    { key: 'document_number', header: 'Document No.', render: (q) => <span className="font-medium text-gray-900">{q.document_number}</span> },
+    { key: 'document_number', header: 'Document No.', render: (q) => <span className="font-medium text-gray-900 dark:text-white">{q.document_number}</span> },
     { key: 'customer', header: 'Customer', render: (q) => q.customer?.name || '-' },
-    { key: 'document_date', header: 'Date', render: (q) => new Date(q.document_date).toLocaleDateString() },
+    { key: 'document_date', header: 'Date', render: (q) => formatDate(q.document_date) },
     { key: 'grand_total', header: 'Total', render: (q) => formatCurrency(q.grand_total) },
     { 
       key: 'status', 
@@ -142,18 +129,18 @@ export default function QuotationsPage() {
   ];
 
   if (!activeCompany) {
-    return <div className="p-8 text-center text-gray-500">Please select a company first.</div>;
+    return <div className="p-8 text-center text-gray-500 dark:text-gray-400 dark:text-gray-500">Please select a company first.</div>;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 flex items-center gap-2">
+          <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
             <FileText className="h-6 w-6 text-blue-600" />
             Quotations
           </h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500">
             Create and manage quotations and estimates
           </p>
         </div>
@@ -182,27 +169,27 @@ export default function QuotationsPage() {
         actions={(item) => (
           <div className="flex items-center justify-end gap-1">
             <Button variant="ghost" size="icon" onClick={() => handleView(item)} title="View">
-              <Eye className="h-4 w-4 text-gray-500 hover:text-blue-600" />
+              <Eye className="h-4 w-4 text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-blue-600" />
             </Button>
             {item.status !== QuotationStatus.CONVERTED_TO_INVOICE && (
               <Button variant="ghost" size="icon" onClick={() => handleEdit(item)} title="Edit">
-                <Edit className="h-4 w-4 text-gray-500 hover:text-orange-600" />
+                <Edit className="h-4 w-4 text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-orange-600" />
               </Button>
             )}
-            <Button variant="ghost" size="icon" onClick={() => handleExportPDF(item)} title="Export PDF">
-              <FileOutput className="h-4 w-4 text-gray-500 hover:text-green-600" />
+            <Button variant="ghost" size="icon" disabled title="PDF export temporarily unavailable (template rebuild in progress)">
+              <FileOutput className="h-4 w-4 text-gray-300 cursor-not-allowed" />
             </Button>
             {item.status !== QuotationStatus.CONVERTED_TO_INVOICE && item.status === QuotationStatus.ACCEPTED && (
               <Button variant="ghost" size="icon" onClick={() => handleConvert(item)} title="Convert to Invoice">
-                <FileText className="h-4 w-4 text-gray-500 hover:text-purple-600" />
+                <FileText className="h-4 w-4 text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-purple-600" />
               </Button>
             )}
             <Button variant="ghost" size="icon" onClick={() => handleDuplicate(item)} title="Duplicate">
-              <Copy className="h-4 w-4 text-gray-500 hover:text-indigo-600" />
+              <Copy className="h-4 w-4 text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-indigo-600" />
             </Button>
             {item.status === QuotationStatus.DRAFT && (
               <Button variant="ghost" size="icon" onClick={() => handleDelete(item)} title="Delete">
-                <Trash2 className="h-4 w-4 text-gray-500 hover:text-red-600" />
+                <Trash2 className="h-4 w-4 text-gray-500 dark:text-gray-400 dark:text-gray-500 hover:text-red-600" />
               </Button>
             )}
           </div>

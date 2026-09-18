@@ -35,8 +35,13 @@ class CompanyResponse(BaseModel):
     invoice_prefix: Optional[str] = None
     quotation_prefix: Optional[str] = None
     brand_name: Optional[str] = None
+    tagline: Optional[str] = None
     authorized_signatory: Optional[str] = None
+    invoice_terms_and_conditions: Optional[str] = None
+    quotation_terms_and_conditions: Optional[str] = None
+    thank_you_message: Optional[str] = None
     logo_path: Optional[str] = None
+    logo_url: Optional[str] = None
     
     class Config:
         from_attributes = True
@@ -74,7 +79,11 @@ class CompanyCreate(BaseModel):
     invoice_prefix: Optional[str] = "INV"
     quotation_prefix: Optional[str] = "QTN"
     brand_name: Optional[str] = None
+    tagline: Optional[str] = None
     authorized_signatory: Optional[str] = None
+    invoice_terms_and_conditions: Optional[str] = None
+    quotation_terms_and_conditions: Optional[str] = None
+    thank_you_message: Optional[str] = None
 
 class CompanyUpdate(BaseModel):
     name: Optional[str] = None
@@ -109,4 +118,8 @@ class CompanyUpdate(BaseModel):
     invoice_prefix: Optional[str] = None
     quotation_prefix: Optional[str] = None
     brand_name: Optional[str] = None
+    tagline: Optional[str] = None
     authorized_signatory: Optional[str] = None
+    invoice_terms_and_conditions: Optional[str] = None
+    quotation_terms_and_conditions: Optional[str] = None
+    thank_you_message: Optional[str] = None

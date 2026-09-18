@@ -130,7 +130,7 @@ export function BillingGridRow({
   const total = (Number(item.quantity) * Number(item.unit_price)) * (1 + Number(item.tax_rate) / 100);
 
   return (
-    <tr className="billing-row border-b border-slate-200 hover:bg-slate-50 transition-colors group">
+    <tr className="billing-row border-b border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:bg-slate-800/50 transition-colors group">
       <td className="px-2 py-2 w-10 text-center text-slate-400 text-xs font-mono select-none">
         {index + 1}
       </td>
@@ -155,7 +155,7 @@ export function BillingGridRow({
           type="number"
           min="0.1"
           step="0.1"
-          className={`w-full h-8 px-2 text-sm border-0 border-r border-slate-200 bg-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none text-right ${item.product_id && item.available_stock !== undefined && Number(item.quantity) > item.available_stock ? 'text-red-600 font-bold bg-red-50' : ''}`}
+          className={`w-full h-8 px-2 text-sm border-0 border-r border-slate-200 dark:border-slate-800 bg-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none text-right ${item.product_id && item.available_stock !== undefined && Number(item.quantity) > item.available_stock ? 'text-red-600 font-bold bg-red-50' : ''}`}
           value={item.quantity === 0 ? '' : item.quantity}
           onChange={(e) => onChange(index, 'quantity', e.target.value)}
           onKeyDown={(e) => handleKeyDown(e, 'qty')}
@@ -174,7 +174,7 @@ export function BillingGridRow({
         <input
           ref={uomRef}
           type="text"
-          className="w-full h-8 px-2 text-sm border-0 border-r border-slate-200 bg-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+          className="w-full h-8 px-2 text-sm border-0 border-r border-slate-200 dark:border-slate-800 bg-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
           value={item.unit}
           onChange={(e) => onChange(index, 'unit', e.target.value)}
           onKeyDown={(e) => handleKeyDown(e, 'uom')}
@@ -187,7 +187,7 @@ export function BillingGridRow({
         <input
           ref={hsnRef}
           type="text"
-          className="w-full h-8 px-2 text-sm border-0 border-r border-slate-200 bg-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
+          className="w-full h-8 px-2 text-sm border-0 border-r border-slate-200 dark:border-slate-800 bg-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none"
           value={item.hsn_code || ''}
           onChange={(e) => onChange(index, 'hsn_code', e.target.value)}
           onKeyDown={(e) => handleKeyDown(e, 'hsn')}
@@ -202,7 +202,7 @@ export function BillingGridRow({
           type="number"
           min="0"
           step="0.01"
-          className="w-full h-8 px-2 text-sm border-0 border-r border-slate-200 bg-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none text-right font-mono"
+          className="w-full h-8 px-2 text-sm border-0 border-r border-slate-200 dark:border-slate-800 bg-transparent focus:ring-2 focus:ring-blue-500 focus:outline-none text-right font-mono"
           value={item.unit_price === 0 ? '' : item.unit_price}
           onChange={(e) => onChange(index, 'unit_price', e.target.value)}
           onKeyDown={(e) => handleKeyDown(e, 'rate')}
@@ -226,7 +226,7 @@ export function BillingGridRow({
         />
       </td>
 
-      <td className="px-4 py-2 w-32 text-right font-mono text-sm text-slate-700 bg-slate-50/50">
+      <td className="px-4 py-2 w-32 text-right font-mono text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50/50">
         {total > 0 ? total.toFixed(2) : '-'}
       </td>
 

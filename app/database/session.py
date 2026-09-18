@@ -29,7 +29,7 @@ from contextlib import contextmanager
 from typing import Generator
 
 from sqlalchemy import Engine
-from sqlalchemy.orm import Session, scoped_session, sessionmaker
+from sqlalchemy.orm import Session, scoped_session, sessionmaker, close_all_sessions
 
 logger = logging.getLogger("app.database")
 
@@ -101,6 +101,10 @@ class DatabaseSession:
 
         Call during application shutdown.
         """
+        try:
+            close_all_sessions()
+        except Exception as exc:
+            logger.warning("Error during close_all_sessions: %s", exc)
         self._scoped_factory.remove()
         self.engine.dispose()
         logger.info("All database sessions closed and engine disposed.")

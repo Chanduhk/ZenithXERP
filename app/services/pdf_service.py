@@ -27,60 +27,6 @@ from app.models.invoice import Invoice
 from dataclasses import dataclass
 
 @dataclass
-class InvoiceTemplateSettings:
-    invoice_title: str = "Tax Invoice"
-    thank_you_message: str = "Thank you for choosing us. We appreciate your business."
-    font_family: str = "Times-Roman"
-    font_size: int = 10
-    title_font_size: int = 28
-    company_font_size: int = 14
-    table_font_size: int = 9
-    primary_color: str = "#111111"
-    accent_color: str = "#B47A2A"
-    border_color: str = "#D8C5B2"
-    cream_color: str = "#F7EFE5"
-    header_color: str = "#FBF6EF"
-    footer_color: str = "#F7EFE5"
-    footer_text_color: str = "#111111"
-    table_header_color: str = "#F3E7DA"
-    margin_left: float = 30.0
-    margin_right: float = 30.0
-    margin_top: float = 28.0
-    margin_bottom: float = 28.0
-    header_height: float = 112.0
-    footer_height: float = 86.0
-    row_height: float = 28.0
-    logo_width: float = 145.0
-    logo_height: float = 92.0
-    enable_logo: bool = True
-    enable_footer: bool = True
-    enable_signature: bool = True
-    enable_amount_words: bool = True
-    enable_page_numbers: bool = True
-    enable_qr: bool = False
-    enable_terms: bool = True
-    qr_size: float = 72.0
-    qr_position: str = "payment_right"
-    logo_path: str = ""
-    footer_logo_path: str = ""
-    qr_path: str = ""
-    signature_path: str = ""
-    seal_path: str = ""
-    footer_text: str = "Designing beautiful spaces, inside and out. Premium interior and exterior design for modern homes, offices and commercial spaces."
-    footer_phone: str = ""
-    footer_email: str = ""
-    footer_website: str = ""
-    footer_address: str = ""
-    terms_text: str = (
-        "1. Payment Terms: 100% in advance.\n"
-        "2. Scaffolding / Power / Water will be on the client's scope.\n"
-        "3. Material lead time will be 5 to 7 days after receiving the advance.\n"
-        "4. Transportation will be on the client's scope."
-    )
-    watermark: str = ""
-    copy_label: str = "Original"
-
-
 class PDFService:
     """Generate commercial PDF documents."""
 
@@ -92,15 +38,6 @@ class PDFService:
         self.vendor_bill_dir.mkdir(parents=True, exist_ok=True)
         self.payment_dir = self.config.paths.documents_dir / "payments"
         self.payment_dir.mkdir(parents=True, exist_ok=True)
-
-    def generate_invoice_pdf(self, invoice: Invoice, company: Company, customer: Customer) -> str:
-        """Generate a premium GST invoice PDF and return its path."""
-        filename = f"Invoice_{invoice.invoice_number.replace('/', '_')}.pdf"
-        filepath = self.output_dir / filename
-        settings = InvoiceTemplateSettings()
-        renderer = _ProfessionalInvoiceRenderer(filepath, settings, invoice, company, customer)
-        renderer.render()
-        return str(filepath)
 
     def generate_vendor_bill_pdf(self, bill, company: Company) -> str:
         """Generate a clean, professional vendor bill PDF and return its path."""
@@ -121,7 +58,7 @@ class PDFService:
     def generate_sales_return_pdf(self, return_record, company: Company) -> str:
         """Generate a clean, professional sales return PDF and return its path."""
         filename = f"SalesReturn_{return_record.return_number.replace('/', '_')}.pdf"
-        filepath = self.output_dir / filename
+        filepath = filepath if filepath else str(self.output_dir / filename)
         renderer = _SalesReturnPDFRenderer(filepath, return_record, company)
         renderer.render()
         return str(filepath)
@@ -140,45 +77,13 @@ class PDFService:
         from datetime import datetime
         clean_title = report_title.split(" (")[0].replace(" ", "_").replace("/", "_")
         filename = f"Report_{clean_title}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
-        filepath = self.output_dir / filename
+        filepath = filepath if filepath else str(self.output_dir / filename)
         renderer = _ReportPDFRenderer(filepath, company, report_title, headers, keys, widths, rows)
         renderer.render()
         return str(filepath)
 
 
-class _ProfessionalInvoiceRenderer:
-    def __init__(self, filepath: Path, settings: InvoiceTemplateSettings, invoice: Invoice, company: Company, customer: Customer):
-        self.filepath = filepath
-        self.s = settings
-        self.invoice = invoice
-        self.company = company
-        self.customer = customer
-        self.width, self.height = A4
-        self.c = canvas.Canvas(str(filepath), pagesize=A4)
-        self.left = settings.margin_left
-        self.right = self.width - settings.margin_right
-        self.top = self.height - settings.margin_top
-        self.bottom = settings.margin_bottom
-        self.content_width = self.right - self.left
-        self.rows = self._item_rows()
-        self.pages = self._paginate()
-
-    def render(self) -> None:
-        total_pages = len(self.pages)
-        for page_index, rows in enumerate(self.pages, start=1):
-            is_last = page_index == total_pages
-            self._draw_background()
-            y = self._draw_header(page_index, total_pages)
-            y = self._draw_title(y)
-            y = self._draw_party_details(y)
-            if rows:
-                y = self._draw_table(y, rows, page_index)
-            if is_last:
-                y = self._draw_final_sections(y)
-            self._draw_page_number(page_index, total_pages)
-            self.c.showPage()
-        self.c.save()
-
+class _VendorBillPDFRenderer:
     def _paginate(self) -> list[list[dict[str, Any]]]:
         header_y = self.top - self._header_height() - 54 - 116
         table_header = 30
@@ -734,12 +639,12 @@ class _ProfessionalInvoiceRenderer:
 
     def _money(self, value) -> str:
         amount = float(value or 0)
-        symbol = self.company.currency_symbol if hasattr(self.company, 'currency_symbol') and self.company.currency_symbol else "₹"
+        symbol = self.company.currency_symbol if hasattr(self.company, 'currency_symbol') and self.company.currency_symbol else "Γé╣"
         return f"{symbol} {amount:,.2f}"
 
 
 class _VendorBillPDFRenderer:
-    """Simple, professional vendor bill PDF — clean layout matching top ERP bills."""
+    """Simple, professional vendor bill PDF ΓÇö clean layout matching top ERP bills."""
 
     HEADER_BG = colors.HexColor("#1A2B4A")
     HEADER_TEXT = colors.white
@@ -801,7 +706,7 @@ class _VendorBillPDFRenderer:
         bill = self.bill
         vendor = getattr(bill, "vendor", None)
 
-        # Left column — Bill details
+        # Left column ΓÇö Bill details
         self.c.setFont("Helvetica-Bold", 10)
         self.c.setFillColor(self.TEXT_PRIMARY)
         self.c.drawString(self.left, self.y, "Bill Details")
@@ -825,7 +730,7 @@ class _VendorBillPDFRenderer:
             self.c.drawString(self.left + 100, self.y, str(value or "-"))
             self.y -= 14
 
-        # Right column — Vendor details
+        # Right column ΓÇö Vendor details
         if vendor:
             vy = self.y + len(details) * 14
             mid = self.left + self.content_width * 0.55
@@ -926,7 +831,7 @@ class _VendorBillPDFRenderer:
     def _draw_totals(self) -> None:
         """Right-aligned totals block."""
         bill = self.bill
-        symbol = self.company.currency_symbol if hasattr(self.company, 'currency_symbol') and self.company.currency_symbol else "₹"
+        symbol = self.company.currency_symbol if hasattr(self.company, 'currency_symbol') and self.company.currency_symbol else "Γé╣"
         totals = [
             ("Taxable Amount", f"{symbol} {float(bill.taxable_amount or 0):,.2f}"),
             ("Tax Amount", f"{symbol} {float(bill.tax_amount or 0):,.2f}"),
@@ -1053,7 +958,7 @@ class _PaymentHistoryPDFRenderer:
         self.y -= 10
 
     def _draw_table_and_totals(self) -> None:
-        symbol = self.company.currency_symbol if hasattr(self.company, 'currency_symbol') and self.company.currency_symbol else "₹"
+        symbol = self.company.currency_symbol if hasattr(self.company, 'currency_symbol') and self.company.currency_symbol else "Γé╣"
         headers = ["Date", "Method", "Reference", "Remarks", f"Amount ({symbol})"]
         widths = [75, 90, 100, 150, 100]
         row_h = 22
@@ -1111,7 +1016,7 @@ class _PaymentHistoryPDFRenderer:
         self.c.setFillColor(colors.white)
         self.c.setFont("Helvetica-Bold", 10)
         self.c.drawString(self.right - 210, self.y + 2, "Total Amount Paid:")
-        symbol = self.company.currency_symbol if hasattr(self.company, 'currency_symbol') and self.company.currency_symbol else "₹"
+        symbol = self.company.currency_symbol if hasattr(self.company, 'currency_symbol') and self.company.currency_symbol else "Γé╣"
         self.c.drawRightString(self.right - 10, self.y + 2, f"{symbol} {total_paid:,.2f}")
         self.y -= 30
 
@@ -1249,7 +1154,7 @@ class _ReportPDFRenderer:
         self.c.drawRightString(self.right, 25, "Powered by VinyasSmartERP")
 
 class _VendorReturnPDFRenderer(_VendorBillPDFRenderer):
-    """Simple, professional vendor return PDF — extends vendor bill layout."""
+    """Simple, professional vendor return PDF ΓÇö extends vendor bill layout."""
     
     def _draw_header(self) -> None:
         """Top banner with company name and VENDOR RETURN title."""
@@ -1390,7 +1295,7 @@ class _VendorReturnPDFRenderer(_VendorBillPDFRenderer):
 
     def _draw_totals(self) -> None:
         bill = self.bill
-        symbol = self.company.currency_symbol if hasattr(self.company, 'currency_symbol') and self.company.currency_symbol else "₹"
+        symbol = self.company.currency_symbol if hasattr(self.company, 'currency_symbol') and self.company.currency_symbol else "Γé╣"
         
         tax_amount = getattr(bill, "tax_amount", None)
         if tax_amount is None:
@@ -1421,7 +1326,7 @@ class _VendorReturnPDFRenderer(_VendorBillPDFRenderer):
         self.y -= 30
 
 class _SalesReturnPDFRenderer(_VendorReturnPDFRenderer):
-    """Simple, professional sales return PDF — extends vendor return layout."""
+    """Simple, professional sales return PDF ΓÇö extends vendor return layout."""
     
     def _draw_header(self) -> None:
         banner_h = 60
@@ -1500,5 +1405,4 @@ class _SalesReturnPDFRenderer(_VendorReturnPDFRenderer):
             self.y -= 14
 
         self.y -= 20
-
 

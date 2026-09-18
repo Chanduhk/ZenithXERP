@@ -4,6 +4,10 @@ export interface Company {
   legal_name?: string | null;
   business_type?: string | null;
   industry?: string | null;
+  tagline?: string | null;
+  invoice_terms_and_conditions?: string | null;
+  quotation_terms_and_conditions?: string | null;
+  thank_you_message?: string | null;
   address_line1?: string | null;
   address_line2?: string | null;
   city?: string | null;
@@ -26,6 +30,13 @@ export interface Company {
   logo_path?: string | null;
   settings?: any;
   financial_year_start?: string | null;
+  year_established?: string | null;
+  brand_name?: string | null;
+  authorized_signatory?: string | null;
+  business_description?: string | null;
+  alternate_phone?: string | null;
+  alternate_email?: string | null;
+  alternate_website?: string | null;
   invoice_prefix?: string | null;
   quotation_prefix?: string | null;
 }

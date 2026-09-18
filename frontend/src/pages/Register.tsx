@@ -50,13 +50,13 @@ export function Register() {
   return (
     <div>
       <div className="mb-6 text-center">
-        <h2 className="text-2xl font-bold text-slate-900">Create an Account</h2>
-        <p className="text-slate-500 mt-2 text-sm">Join ZenithX ERP to manage your business.</p>
+        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Create an Account</h2>
+        <p className="text-slate-500 dark:text-slate-400 mt-2 text-sm">Join ZenithX ERP to manage your business.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-slate-700">Username *</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Username *</label>
           <div className="mt-1">
             <input 
               type="text" 
@@ -70,7 +70,7 @@ export function Register() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700">Full Name</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Full Name</label>
           <div className="mt-1">
             <input 
               type="text" 
@@ -83,7 +83,7 @@ export function Register() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700">Email Address</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Email Address</label>
           <div className="mt-1">
             <input 
               type="email" 
@@ -96,7 +96,7 @@ export function Register() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700">Password *</label>
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">Password *</label>
           <div className="mt-1">
             <input 
               type="password" 
@@ -126,7 +126,7 @@ export function Register() {
         </div>
       </form>
 
-      <div className="mt-6 text-center text-sm text-slate-600">
+      <div className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
         Already have an account?{' '}
         <Link to="/login" className="font-medium text-blue-600 hover:text-blue-500">
           Sign In

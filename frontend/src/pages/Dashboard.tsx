@@ -26,9 +26,9 @@ export function Dashboard() {
 
   if (!activeCompany) {
     return (
-      <div className="flex flex-col items-center justify-center h-96 text-slate-500">
+      <div className="flex flex-col items-center justify-center h-96 text-slate-500 dark:text-slate-400">
         <AlertCircle className="w-12 h-12 mb-4 text-slate-400" />
-        <h3 className="text-lg font-medium text-slate-700">No Company Selected</h3>
+        <h3 className="text-lg font-medium text-slate-700 dark:text-slate-300">No Company Selected</h3>
         <p>Please select a company to view the dashboard.</p>
       </div>
     );
@@ -36,7 +36,7 @@ export function Dashboard() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center h-96 text-slate-500">
+      <div className="flex flex-col items-center justify-center h-96 text-slate-500 dark:text-slate-400">
         <Loader2 className="w-8 h-8 animate-spin mb-4 text-blue-500" />
         <p>Loading dashboard metrics...</p>
       </div>
@@ -63,9 +63,9 @@ export function Dashboard() {
     <div className="space-y-6 pb-12">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 print-hidden">
         <div>
-          <h2 className="text-2xl font-bold text-slate-800 mb-1">Welcome back, {user?.username}</h2>
-          <p className="text-slate-500">
-            Overview for <span className="font-semibold text-slate-700">{activeCompany.name}</span>
+          <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-200 mb-1">Welcome back, {user?.username}</h2>
+          <p className="text-slate-500 dark:text-slate-400">
+            Overview for <span className="font-semibold text-slate-700 dark:text-slate-300">{activeCompany.name}</span>
           </p>
         </div>
         <div className="flex gap-2">

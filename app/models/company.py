@@ -109,12 +109,22 @@ class Company(BaseEntity):
         Text, nullable=True,
         comment="JSON: {gst_registered: bool, composition_scheme: bool, ...}",
     )
+    invoice_terms_and_conditions: Mapped[Optional[str]] = mapped_column(
+        Text, nullable=True,
+    )
+    quotation_terms_and_conditions: Mapped[Optional[str]] = mapped_column(
+        Text, nullable=True,
+    )
+    thank_you_message: Mapped[Optional[str]] = mapped_column(
+        Text, nullable=True,
+    )
 
     # ── Branding ────────────────────────────────────────────────────────
     logo_path: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     stamp_path: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     signature_path: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
     brand_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    tagline: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     authorized_signatory: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     review: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     theme: Mapped[str] = mapped_column(

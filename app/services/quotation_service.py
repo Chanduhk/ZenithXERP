@@ -3,6 +3,7 @@ ZenithX ERP — Quotation Service
 """
 
 import logging
+import uuid
 from typing import Optional, Dict, Any, List
 from datetime import date, timedelta
 from pathlib import Path
@@ -15,15 +16,24 @@ from app.repositories.quotation_repository import QuotationRepository
 from app.repositories.base_repository import BaseRepository
 from app.models.project import Project
 from app.config.app_config import AppConfig
+from app.services.notification_service import NotificationService
 
 logger = logging.getLogger(__name__)
 
 class QuotationService:
     """Business logic for Quotations, Estimates, and BOQ."""
     
-    def __init__(self, repo: QuotationRepository, project_repo: BaseRepository[Project]):
+    def __init__(
+        self, 
+        repo: QuotationRepository, 
+        project_repo: BaseRepository[Project],
+        notification_service: NotificationService | None = None,
+        pdf_service: Any = None,
+    ):
         self._repo = repo
         self._project_repo = project_repo
+        self._notification_service = notification_service
+        self._pdf_service = pdf_service
 
     def create_quotation(self, company_id: str, data: Dict[str, Any]) -> Quotation:
         """Create a new Quotation/Estimate."""
@@ -46,7 +56,22 @@ class QuotationService:
             quotation.document_type = DocumentType.QUOTATION
         self._replace_items(quotation, data.get("items") or [])
         self._recalculate_totals(quotation)
-        return self._repo.create(quotation)
+        created_quotation = self._repo.create(quotation)
+        
+        if self._notification_service:
+            # Note: We don't have direct access to customer name here easily since it's lazy loaded
+            # but we can get it from project_repo session if needed. 
+            self._notification_service.broadcast_event(
+                company_id=company_id,
+                event_type="quotation_created",
+                title="New Quotation Created",
+                message=f"Quotation {created_quotation.document_number} has been created.",
+                severity="info",
+                entity_type="quotation",
+                entity_id=created_quotation.id
+            )
+            
+        return created_quotation
 
     def build_preview_quotation(self, company_id: str, data: Dict[str, Any]) -> Quotation:
         """Build an in-memory quotation for preview calculations without saving."""
@@ -63,7 +88,8 @@ class QuotationService:
         
         quotation = Quotation(
             id="preview_id",
-            company_id=company_id
+            company_id=company_id,
+            status=QuotationStatus.DRAFT,
         )
         
         doc_number = data.get("document_number") or "PREVIEW"
@@ -87,6 +113,8 @@ class QuotationService:
         if not customer:
             raise EntityNotFoundError("Customer", customer_id)
         quotation.customer = customer
+        
+        self._attach_tax_breakdown(quotation)
         
         return quotation
 
@@ -143,20 +171,28 @@ class QuotationService:
     def mark_converted(self, quotation_id: str) -> Quotation:
         quotation = self.get_quotation_details(quotation_id)
         quotation.status = QuotationStatus.CONVERTED_TO_INVOICE
-        return self._repo.update(quotation)
-
-    def export_pdf(self, quotation_id: str) -> str:
-        quotation = self.get_quotation_details(quotation_id)
-        path = AppConfig.get_instance().paths.documents_dir / "quotations" / f"Quotation_{quotation.document_number.replace('/', '_')}.pdf"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        self._render_simple_pdf(quotation, path)
-        return str(path)
+        updated = self._repo.update(quotation)
+        
+        if self._notification_service:
+            self._notification_service.broadcast_event(
+                company_id=quotation.company_id,
+                event_type="quotation_converted",
+                title="Quotation Converted",
+                message=f"Quotation {updated.document_number} has been converted to an invoice.",
+                severity="success",
+                entity_type="quotation",
+                entity_id=updated.id
+            )
+            
+        return updated
 
     def get_quotation_details(self, quotation_id: str) -> Quotation:
         """Fetch full quotation including rooms and items."""
         quotation = self._repo.get_quotation_with_details(quotation_id)
         if not quotation:
             raise EntityNotFoundError("Quotation", quotation_id)
+        
+        self._attach_tax_breakdown(quotation)
         return quotation
 
     def add_room(self, quotation_id: str, name: str, description: str = "") -> QuotationRoom:
@@ -234,20 +270,74 @@ class QuotationService:
         quotation.subtotal = subtotal
         quotation.tax_total = tax_total
         quotation.discount = 0.0
-        quotation.grand_total = subtotal + tax_total
+        
+        from app.services.gst_service import GSTService
+        total_before_round = subtotal + tax_total - quotation.discount
+        rounded, diff = GSTService.round_off_amount(total_before_round)
+        
+        quotation.grand_total = rounded
+        quotation.round_off = diff
+
+    def _attach_tax_breakdown(self, quotation: Quotation) -> None:
+        """Dynamically attach GST breakdown for canonical UI rendering."""
+        from app.services.gst_service import GSTService
+        from app.models.company import Company
+        
+        company = self._project_repo._session.query(Company).filter_by(id=quotation.company_id).first()
+        customer = quotation.customer
+        
+        c_gstin = company.gstin if company else None
+        cust_gstin = getattr(customer, "gstin", None) if customer else None
+        
+        is_inter = GSTService.is_inter_state_supply(c_gstin, cust_gstin)
+        
+        cgst_total = 0.0
+        sgst_total = 0.0
+        igst_total = 0.0
+        
+        for room in quotation.rooms:
+            for item in room.line_items:
+                if getattr(item, "tax_rate", 0) > 0:
+                    gst = GSTService.calculate_gst(item.total, item.tax_rate, is_inter)
+                    cgst_total += gst["cgst"]
+                    sgst_total += gst["sgst"]
+                    igst_total += gst["igst"]
+                    
+        quotation.cgst_total = cgst_total
+        quotation.sgst_total = sgst_total
+        quotation.igst_total = igst_total
+        
+        # Round off is already calculated in _recalculate_totals.
+        # But if we want to ensure consistency here too, we can recalculate:
+        from app.services.gst_service import GSTService
+        taxable_amount = (quotation.subtotal or 0.0) - (quotation.discount or 0.0)
+        total_before_round = taxable_amount + cgst_total + sgst_total + igst_total
+        rounded, diff = GSTService.round_off_amount(total_before_round)
+        
+        quotation.taxable_amount = taxable_amount
+        quotation.grand_total = rounded
+        quotation.round_off = diff
 
     def _header_data(self, data: Dict[str, Any]) -> Dict[str, Any]:
         return {key: value for key, value in data.items() if key != "items"}
 
     def _replace_items(self, quotation: Quotation, items_data: list[dict[str, Any]]) -> None:
-        room = QuotationRoom(company_id=quotation.company_id, name="Quotation Items", sort_order=0)
+        room = QuotationRoom(
+            id=str(uuid.uuid4()),
+            company_id=quotation.company_id,
+            name="Quotation Items",
+            sort_order=0,
+        )
         for index, item_data in enumerate(items_data):
             if not item_data.get("description") and not item_data.get("product_id") and not item_data.get("service_id"):
                 continue
             qty = float(item_data.get("quantity") or 0)
             rate = float(item_data.get("unit_price") or item_data.get("rate") or 0)
             tax_rate = float(item_data.get("tax_rate") or 0)
+            unit_cost = float(item_data.get("unit_cost") or 0.0)
+            markup_percentage = float(item_data.get("markup_percentage") or 0.0)
             item = QuotationLineItem(
+                id=str(uuid.uuid4()),
                 company_id=quotation.company_id,
                 sort_order=index,
                 item_type=LineItemType.PRODUCT if item_data.get("product_id") else (LineItemType.SERVICE if item_data.get("service_id") else LineItemType.CUSTOM),
@@ -256,6 +346,8 @@ class QuotationService:
                 description=item_data.get("description") or "Product",
                 quantity=qty,
                 unit=item_data.get("unit") or item_data.get("uom") or "Nos",
+                unit_cost=unit_cost,
+                markup_percentage=markup_percentage,
                 unit_price=rate,
                 tax_rate=tax_rate,
                 total=qty * rate,
@@ -268,53 +360,3 @@ class QuotationService:
         company = self._project_repo._session.query(Company).filter_by(id=company_id).first()
         prefix = company.quotation_prefix if company and company.quotation_prefix else "QTN"
         return f"{prefix}/{date.today().year}/{len(self._repo.get_quotations(company_id)) + 1:04d}"
-
-    def _render_simple_pdf(self, quotation: Quotation, path: Path) -> None:
-        from reportlab.lib import colors
-        from reportlab.lib.pagesizes import A4
-        from reportlab.pdfgen import canvas
-
-        pdf = canvas.Canvas(str(path), pagesize=A4)
-        width, height = A4
-        y = height - 48
-        pdf.setFillColor(colors.HexColor("#111111"))
-        pdf.setFont("Times-Bold", 24)
-        pdf.drawCentredString(width / 2, y, "Quotation")
-        y -= 36
-        pdf.setFont("Times-Roman", 11)
-        pdf.drawString(42, y, f"Quotation No: {quotation.document_number}")
-        pdf.drawRightString(width - 42, y, f"Date: {quotation.document_date.strftime('%d/%m/%Y') if quotation.document_date else '-'}")
-        y -= 20
-        pdf.drawString(42, y, f"Customer: {quotation.customer.name if quotation.customer else '-'}")
-        y -= 28
-        headers = ["Sl No", "Description", "UOM", "Qty", "HSN/SAC", "Rate", "GST", "Amount"]
-        widths = [34, 190, 50, 44, 70, 70, 44, 78]
-        x = 36
-        pdf.setFillColor(colors.HexColor("#F3E7DA"))
-        pdf.rect(x, y - 24, sum(widths), 24, stroke=1, fill=1)
-        pdf.setFillColor(colors.HexColor("#111111"))
-        cursor = x
-        for header, col_w in zip(headers, widths):
-            pdf.drawString(cursor + 4, y - 16, header)
-            cursor += col_w
-        y -= 24
-        idx = 1
-        for room in quotation.rooms:
-            for line in room.line_items:
-                amount = float(line.total or 0) + float(line.total or 0) * float(line.tax_rate or 0) / 100
-                values = [idx, line.description, line.unit, f"{line.quantity:g}", "-", f"Rs {line.unit_price:,.2f}", f"{line.tax_rate:g}%", f"Rs {amount:,.2f}"]
-                cursor = x
-                row_h = 24
-                pdf.rect(x, y - row_h, sum(widths), row_h, stroke=1, fill=0)
-                for value, col_w in zip(values, widths):
-                    pdf.drawString(cursor + 4, y - 16, str(value)[:32])
-                    cursor += col_w
-                y -= row_h
-                idx += 1
-                if y < 90:
-                    pdf.showPage()
-                    y = height - 48
-        pdf.setFont("Times-Bold", 12)
-        pdf.drawRightString(width - 42, y - 24, f"Grand Total: Rs {quotation.grand_total:,.2f}")
-        pdf.showPage()
-        pdf.save()

@@ -103,7 +103,7 @@ export function ProductForm({ initialData, onSubmit, onCancel, isLoading }: Prod
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Basic Information */}
-        <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 border-b pb-2">
+        <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2 border-b pb-2">
           Basic Information
         </div>
 
@@ -132,6 +132,16 @@ export function ProductForm({ initialData, onSubmit, onCancel, isLoading }: Prod
           <Label htmlFor="brand">Brand</Label>
           <Input id="brand" name="brand" value={formData.brand || ''} onChange={handleChange} />
         </div>
+        
+        <div className="space-y-1">
+          <Label htmlFor="manufacturer">Manufacturer</Label>
+          <Input id="manufacturer" name="manufacturer" value={formData.manufacturer || ''} onChange={handleChange} />
+        </div>
+
+        <div className="space-y-1">
+          <Label htmlFor="manufacturer_part_number">Manufacturer Part No.</Label>
+          <Input id="manufacturer_part_number" name="manufacturer_part_number" value={formData.manufacturer_part_number || ''} onChange={handleChange} />
+        </div>
 
         <div className="space-y-1 col-span-1 md:col-span-2">
           <Label htmlFor="description">Description</Label>
@@ -139,7 +149,7 @@ export function ProductForm({ initialData, onSubmit, onCancel, isLoading }: Prod
         </div>
 
         {/* Pricing & Taxation */}
-        <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 border-b pb-2 mt-4">
+        <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2 border-b pb-2 mt-4">
           Pricing & Taxation
         </div>
 
@@ -184,7 +194,7 @@ export function ProductForm({ initialData, onSubmit, onCancel, isLoading }: Prod
         </div>
 
         {/* Inventory */}
-        <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2 border-b pb-2 mt-4">
+        <div className="col-span-1 md:col-span-2 text-sm font-semibold text-gray-500 dark:text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-2 border-b pb-2 mt-4">
           Inventory Control
         </div>
         
@@ -195,7 +205,7 @@ export function ProductForm({ initialData, onSubmit, onCancel, isLoading }: Prod
             name="track_inventory" 
             checked={formData.track_inventory || false} 
             onChange={handleChange}
-            className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            className="w-4 h-4 rounded border-gray-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500"
           />
           <Label htmlFor="track_inventory" className="mb-0 cursor-pointer">Track Inventory</Label>
         </div>
@@ -205,7 +215,7 @@ export function ProductForm({ initialData, onSubmit, onCancel, isLoading }: Prod
             <div className="space-y-1">
               <Label htmlFor="opening_stock">Opening Stock</Label>
               <Input id="opening_stock" name="opening_stock" type="number" step="0.01" value={formData.opening_stock || 0} onChange={handleChange} disabled={!!initialData} />
-              {!!initialData && <p className="text-xs text-gray-500">Opening stock cannot be modified after creation.</p>}
+              {!!initialData && <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500">Opening stock cannot be modified after creation.</p>}
             </div>
 
             <div className="space-y-1">

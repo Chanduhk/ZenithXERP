@@ -50,7 +50,7 @@ export function CompanySelect() {
     }
   };
 
-  if (isLoading) return <div className="text-center py-4 text-slate-500">Loading companies...</div>;
+  if (isLoading) return <div className="text-center py-4 text-slate-500 dark:text-slate-400">Loading companies...</div>;
   
   if (isError) return <div className="text-center py-4 text-red-500">Error loading companies</div>;
 
@@ -60,8 +60,8 @@ export function CompanySelect() {
         <div className="mb-4 inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 text-blue-600">
           <Building size={32} />
         </div>
-        <h3 className="text-lg font-medium text-slate-900 mb-2">Welcome to ZenithX ERP</h3>
-        <p className="text-slate-500 mb-6 max-w-sm mx-auto">
+        <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-2">Welcome to ZenithX ERP</h3>
+        <p className="text-slate-500 dark:text-slate-400 mb-6 max-w-sm mx-auto">
           To get started, you need to set up your first company profile.
         </p>
         <button
@@ -76,7 +76,7 @@ export function CompanySelect() {
 
   return (
     <div>
-      <h3 className="text-lg font-medium text-slate-900 mb-4">Select Company</h3>
+      <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-4">Select Company</h3>
       <div className="space-y-3 mb-6">
         {companies?.map(company => (
           <button
@@ -89,7 +89,7 @@ export function CompanySelect() {
             className={`w-full flex items-center p-4 border rounded-lg transition-all text-left ${
               selectedCompanyId === company.id 
                 ? 'border-blue-500 bg-blue-50 ring-1 ring-blue-500' 
-                : 'border-slate-200 hover:border-blue-400 hover:shadow-sm'
+                : 'border-slate-200 dark:border-slate-800 hover:border-blue-400 hover:shadow-sm'
             }`}
           >
             <div className={`h-10 w-10 rounded-full flex items-center justify-center mr-4 shrink-0 ${
@@ -98,15 +98,15 @@ export function CompanySelect() {
               <Building size={20} />
             </div>
             <div className="flex-1">
-              <div className="font-medium text-slate-900">{company.name}</div>
-              {company.gstin && <div className="text-sm text-slate-500">GSTIN: {company.gstin}</div>}
+              <div className="font-medium text-slate-900 dark:text-white">{company.name}</div>
+              {company.gstin && <div className="text-sm text-slate-500 dark:text-slate-400">GSTIN: {company.gstin}</div>}
             </div>
           </button>
         ))}
       </div>
       
       {selectedCompanyId && (
-        <div className="flex space-x-3 mb-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
+        <div className="flex space-x-3 mb-6 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-800">
           <Button 
             className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
             onClick={handleEnterCompany}
@@ -126,13 +126,13 @@ export function CompanySelect() {
         </div>
       )}
       
-      <div className="border-t border-slate-200 pt-4">
+      <div className="border-t border-slate-200 dark:border-slate-800 pt-4">
         <button
           onClick={() => {
             clearCompany();
             navigate('/onboarding/company');
           }}
-          className="w-full flex justify-center items-center py-3 px-4 border border-dashed border-slate-300 rounded-lg text-sm font-medium text-blue-600 hover:bg-slate-50 hover:border-blue-300 transition-colors"
+          className="w-full flex justify-center items-center py-3 px-4 border border-dashed border-slate-300 rounded-lg text-sm font-medium text-blue-600 hover:bg-slate-50 dark:bg-slate-800/50 hover:border-blue-300 transition-colors"
         >
           + Add New Company
         </button>
@@ -140,12 +140,12 @@ export function CompanySelect() {
 
       {isDeleteModalOpen && selectedCompany && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6 text-left">
+          <div className="bg-white dark:bg-[#111827] rounded-lg shadow-xl max-w-md w-full p-6 text-left">
             <h3 className="text-lg font-bold text-red-600 mb-2">Delete Company?</h3>
-            <p className="text-sm text-slate-600 mb-4">
+            <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
               This action is <strong>permanent</strong> and will irreversibly delete all data associated with this company (Customers, Vendors, Invoices, etc).
             </p>
-            <p className="text-sm text-slate-600 mb-4">
+            <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
               To confirm, type <strong>{selectedCompany.name}</strong> below:
             </p>
             <form onSubmit={handleDeleteSubmit}>

@@ -102,7 +102,7 @@ export default function CompanySetupPage() {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
     setIsDirty(true);
@@ -117,8 +117,8 @@ export default function CompanySetupPage() {
     <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Company Setup</h1>
-          <p className="text-sm text-gray-500 mt-1">Manage your company profile, currency, and document settings.</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Company Setup</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 dark:text-gray-500 mt-1">Manage your company profile, currency, and document settings.</p>
         </div>
         <div className="flex space-x-4">
           {!isNewCompany && (
@@ -144,37 +144,65 @@ export default function CompanySetupPage() {
       <form onSubmit={handleSubmit} className="space-y-8">
         
         {/* Basic Information */}
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-lg font-medium text-gray-900 mb-4 border-b pb-2">Basic Information</h2>
+        <div className="bg-white dark:bg-[#111827] shadow rounded-lg p-6">
+          <h2 className="text-lg font-medium text-gray-900 dark:text-white mb-4 border-b pb-2">Basic Information</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Company Name *</label>
-              <input type="text" name="name" required value={formData.name || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Company Name *</label>
+              <input type="text" name="name" required value={formData.name || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Legal Name</label>
-              <input type="text" name="legal_name" value={formData.legal_name || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Legal Name</label>
+              <input type="text" name="legal_name" value={formData.legal_name || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Business Type</label>
-              <input type="text" name="business_type" value={formData.business_type || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Business Type</label>
+              <input type="text" name="business_type" value={formData.business_type || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Industry</label>
-              <input type="text" name="industry" value={formData.industry || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Industry</label>
+              <input type="text" name="industry" value={formData.industry || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Year Established</label>
+              <input type="number" name="year_established" value={formData.year_established || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Brand Name</label>
+              <input type="text" name="brand_name" value={formData.brand_name || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Authorized Signatory</label>
+              <input type="text" name="authorized_signatory" value={formData.authorized_signatory || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Business Description</label>
+              <textarea name="business_description" value={formData.business_description || ''} onChange={handleChange} rows={3} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Company Tagline</label>
+              <input 
+                type="text" 
+                name="tagline" 
+                value={formData.tagline || ''} 
+                onChange={handleChange} 
+                placeholder="e.g. Designing Spaces, Creating Dreams" 
+                className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" 
+              />
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500">Displayed directly under the company name in invoices and quotations.</p>
             </div>
           </div>
           
           <div className="mt-6 border-t pt-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Company Logo</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Company Logo</label>
             <div className="flex items-center space-x-4">
-              <div className="h-20 w-20 bg-gray-100 rounded border border-gray-300 flex items-center justify-center overflow-hidden">
+              <div className="h-20 w-20 bg-gray-100 rounded border border-gray-300 dark:border-slate-700 flex items-center justify-center overflow-hidden">
                 {logoUrl ? (
                   <img src={logoUrl} alt="Company Logo" className="w-full h-full object-contain" />
                 ) : activeCompany?.logo_path ? (
-                  <span className="text-xs text-gray-500 text-center px-1">Loading...</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500 text-center px-1">Loading...</span>
                 ) : (
-                  <span className="text-xs text-gray-500">No Logo</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500">No Logo</span>
                 )}
               </div>
               <div>
@@ -194,130 +222,183 @@ export default function CompanySetupPage() {
                 >
                   {isNewCompany ? 'Save company first' : 'Upload Logo'}
                 </Button>
-                <p className="text-xs text-gray-500 mt-1">Recommended: 200x200px PNG or JPG.</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500 mt-1">Recommended: 200x200px PNG or JPG.</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Address */}
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-lg font-medium text-gray-900 mb-4 border-b pb-2">Address</h2>
+        <div className="bg-white dark:bg-[#111827] shadow rounded-lg p-6">
+          <h2 className="text-lg font-medium text-gray-900 dark:text-white mb-4 border-b pb-2">Address</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700">Address Line 1</label>
-              <input type="text" name="address_line1" value={formData.address_line1 || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Address Line 1</label>
+              <input type="text" name="address_line1" value={formData.address_line1 || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700">Address Line 2</label>
-              <input type="text" name="address_line2" value={formData.address_line2 || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Address Line 2</label>
+              <input type="text" name="address_line2" value={formData.address_line2 || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">City</label>
-              <input type="text" name="city" value={formData.city || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">City</label>
+              <input type="text" name="city" value={formData.city || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">State</label>
-              <input type="text" name="state" value={formData.state || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">State</label>
+              <input type="text" name="state" value={formData.state || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Postal / ZIP Code</label>
-              <input type="text" name="pincode" value={formData.pincode || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Postal / ZIP Code</label>
+              <input type="text" name="pincode" value={formData.pincode || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Country</label>
-              <input type="text" name="country" value={formData.country || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Country</label>
+              <input type="text" name="country" value={formData.country || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
           </div>
         </div>
 
         {/* Contact */}
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-lg font-medium text-gray-900 mb-4 border-b pb-2">Contact</h2>
+        <div className="bg-white dark:bg-[#111827] shadow rounded-lg p-6">
+          <h2 className="text-lg font-medium text-gray-900 dark:text-white mb-4 border-b pb-2">Contact</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Phone</label>
-              <input type="text" name="phone" value={formData.phone || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Phone</label>
+              <input type="text" name="phone" value={formData.phone || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Email</label>
-              <input type="email" name="email" value={formData.email || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Alternate Phone</label>
+              <input type="text" name="alternate_phone" value={formData.alternate_phone || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700">Website</label>
-              <input type="url" name="website" value={formData.website || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>
+              <input type="email" name="email" value={formData.email || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Alternate Email</label>
+              <input type="email" name="alternate_email" value={formData.alternate_email || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Website</label>
+              <input type="url" name="website" value={formData.website || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Alternate Website</label>
+              <input type="url" name="alternate_website" value={formData.alternate_website || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
           </div>
         </div>
 
         {/* Tax & Legal */}
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-lg font-medium text-gray-900 mb-4 border-b pb-2">Tax & Legal</h2>
+        <div className="bg-white dark:bg-[#111827] shadow rounded-lg p-6">
+          <h2 className="text-lg font-medium text-gray-900 dark:text-white mb-4 border-b pb-2">Tax & Legal</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700">GSTIN / Tax ID</label>
-              <input type="text" name="gstin" value={formData.gstin || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">GSTIN / Tax ID</label>
+              <input type="text" name="gstin" value={formData.gstin || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">PAN</label>
-              <input type="text" name="pan" value={formData.pan || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">PAN</label>
+              <input type="text" name="pan" value={formData.pan || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">CIN (Corporate ID)</label>
-              <input type="text" name="cin" value={formData.cin || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">CIN (Corporate ID)</label>
+              <input type="text" name="cin" value={formData.cin || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
           </div>
         </div>
 
         {/* Financial */}
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-lg font-medium text-gray-900 mb-4 border-b pb-2">Financial Settings</h2>
+        <div className="bg-white dark:bg-[#111827] shadow rounded-lg p-6">
+          <h2 className="text-lg font-medium text-gray-900 dark:text-white mb-4 border-b pb-2">Financial Settings</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Currency Code</label>
-              <input type="text" name="currency" required value={formData.currency || ''} onChange={handleChange} placeholder="e.g. INR, USD, EUR" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Currency Code</label>
+              <input type="text" name="currency" required value={formData.currency || ''} onChange={handleChange} placeholder="e.g. INR, USD, EUR" className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Currency Symbol</label>
-              <input type="text" name="currency_symbol" required value={formData.currency_symbol || ''} onChange={handleChange} placeholder="e.g. ₹, $, €" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Currency Symbol</label>
+              <input type="text" name="currency_symbol" required value={formData.currency_symbol || ''} onChange={handleChange} placeholder="e.g. ₹, $, €" className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Financial Year Start</label>
-              <input type="text" name="financial_year_start" value={formData.financial_year_start || ''} onChange={handleChange} placeholder="e.g. April" className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Financial Year Start</label>
+              <input type="text" name="financial_year_start" value={formData.financial_year_start || ''} onChange={handleChange} placeholder="e.g. April" className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
           </div>
         </div>
 
         {/* Bank Details */}
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-lg font-medium text-gray-900 mb-4 border-b pb-2">Bank Details</h2>
+        <div className="bg-white dark:bg-[#111827] shadow rounded-lg p-6">
+          <h2 className="text-lg font-medium text-gray-900 dark:text-white mb-4 border-b pb-2">Bank Details</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700">Bank Name</label>
-              <input type="text" name="bank_name" value={formData.bank_name || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Bank Name</label>
+              <input type="text" name="bank_name" value={formData.bank_name || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Branch</label>
-              <input type="text" name="bank_branch" value={formData.bank_branch || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Branch</label>
+              <input type="text" name="bank_branch" value={formData.bank_branch || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Account Number</label>
-              <input type="text" name="account_number" value={formData.account_number || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Account Number</label>
+              <input type="text" name="account_number" value={formData.account_number || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">IFSC / Routing Code</label>
-              <input type="text" name="ifsc_code" value={formData.ifsc_code || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">IFSC / Routing Code</label>
+              <input type="text" name="ifsc_code" value={formData.ifsc_code || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">UPI ID</label>
-              <input type="text" name="upi_id" value={formData.upi_id || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">UPI ID</label>
+              <input type="text" name="upi_id" value={formData.upi_id || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+            </div>
+          </div>
+        </div>
+
+        {/* Document Terms */}
+        <div className="bg-white dark:bg-[#111827] shadow rounded-lg p-6">
+          <h2 className="text-lg font-medium text-gray-900 dark:text-white mb-4 border-b pb-2">Document Terms & Conditions</h2>
+          <div className="space-y-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Invoice Terms & Conditions</label>
+              <textarea 
+                name="invoice_terms_and_conditions" 
+                value={formData.invoice_terms_and_conditions || ''} 
+                onChange={handleChange} 
+                rows={4}
+                placeholder="e.g. 1. Payment is due within 30 days..." 
+                className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" 
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Quotation Terms & Conditions</label>
+              <textarea 
+                name="quotation_terms_and_conditions" 
+                value={formData.quotation_terms_and_conditions || ''} 
+                onChange={handleChange} 
+                rows={4}
+                placeholder="e.g. 1. This quotation is valid for 15 days..." 
+                className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" 
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Thank You Message (Footer)</label>
+              <textarea 
+                name="thank_you_message" 
+                value={formData.thank_you_message || ''} 
+                onChange={handleChange} 
+                rows={2}
+                placeholder="e.g. Thank you for trusting Us to shape your space." 
+                className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" 
+              />
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Displayed at the bottom of standard invoices and quotations.</p>
             </div>
           </div>
         </div>
 
         {/* Document Numbering */}
-        <div className="bg-white shadow rounded-lg p-6 mb-12">
-          <h2 className="text-lg font-medium text-gray-900 mb-4 border-b pb-2">Document Numbering</h2>
+        <div className="bg-white dark:bg-[#111827] shadow rounded-lg p-6 mb-12">
+          <h2 className="text-lg font-medium text-gray-900 dark:text-white mb-4 border-b pb-2">Document Numbering</h2>
           <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mb-6">
             <div className="flex">
               <div className="flex-shrink-0">
@@ -332,14 +413,14 @@ export default function CompanySetupPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Invoice Prefix *</label>
-              <input type="text" name="invoice_prefix" required value={formData.invoice_prefix || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
-              <p className="mt-1 text-xs text-gray-500">Preview: {formData.invoice_prefix || 'INV'}/{new Date().getFullYear()}/0001</p>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Invoice Prefix *</label>
+              <input type="text" name="invoice_prefix" required value={formData.invoice_prefix || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500">Preview: {formData.invoice_prefix || 'INV'}/{new Date().getFullYear()}/0001</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Quotation Prefix *</label>
-              <input type="text" name="quotation_prefix" required value={formData.quotation_prefix || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
-              <p className="mt-1 text-xs text-gray-500">Preview: {formData.quotation_prefix || 'QTN'}/{new Date().getFullYear()}/0001</p>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Quotation Prefix *</label>
+              <input type="text" name="quotation_prefix" required value={formData.quotation_prefix || ''} onChange={handleChange} className="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2 border" />
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 dark:text-gray-500">Preview: {formData.quotation_prefix || 'QTN'}/{new Date().getFullYear()}/0001</p>
             </div>
           </div>
         </div>

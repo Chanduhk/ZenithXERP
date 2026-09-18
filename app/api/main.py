@@ -9,6 +9,10 @@ from fastapi.responses import RedirectResponse
 
 import logging
 
+from sqlalchemy.exc import IntegrityError
+from fastapi.responses import JSONResponse
+from fastapi import Request, status
+
 from app.config.app_config import AppConfig
 from app.logging.logger import setup_logging
 from app.application import ZenithXApplication
@@ -56,6 +60,10 @@ async def lifespan(app: FastAPI):
         lambda c: ApiAuthProvider(c.resolve(ApiUserRepository))
     )
     
+    from app.services.scheduler_service import SchedulerService
+    zenith_app._scheduler = _container.resolve(SchedulerService)
+    zenith_app._scheduler.start()
+    
     app.state.container = _container
     
     logger.info("FastAPI Boundary started successfully.")
@@ -63,6 +71,8 @@ async def lifespan(app: FastAPI):
     yield
     
     logger.info("Shutting down FastAPI Boundary...")
+    if zenith_app._scheduler:
+        zenith_app._scheduler.stop()
     if _container:
         _container.clear()
 
@@ -85,7 +95,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-from app.api.routers import health, auth, companies, dashboard, customers, vendors, products, services, invoices, quotations, vendor_bills, sales_returns, vendor_returns, reports
+@app.exception_handler(IntegrityError)
+async def sqlalchemy_integrity_error_handler(request: Request, exc: IntegrityError):
+    logger.error(f"Database Integrity Error: {exc.orig}")
+    return JSONResponse(
+        status_code=status.HTTP_409_CONFLICT,
+        content={"detail": "A database integrity error occurred, such as a duplicate record or missing required field.", "error": str(exc.orig)}
+    )
+
+
+from app.api.routers import health, auth, companies, dashboard, customers, vendors, products, services, invoices, quotations, vendor_bills, sales_returns, vendor_returns, reports, integrations, communications, notifications, backups, render, share, report_export
 
 app.include_router(health.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1/auth")
@@ -101,3 +120,10 @@ app.include_router(vendor_bills.router, prefix="/api/v1/vendor-bills")
 app.include_router(sales_returns.router, prefix="/api/v1/sales-returns")
 app.include_router(vendor_returns.router, prefix="/api/v1/vendor-returns")
 app.include_router(reports.router, prefix="/api/v1/reports")
+app.include_router(report_export.router, prefix="/api/v1/report-export")
+app.include_router(render.router, prefix="/api/v1/render")
+app.include_router(integrations.router, prefix="/api/v1/integrations")
+app.include_router(communications.router, prefix="/api/v1/communications")
+app.include_router(notifications.router, prefix="/api/v1/notifications")
+app.include_router(backups.router, prefix="/api/v1/backups")
+app.include_router(share.router, prefix="/api/v1/share")
