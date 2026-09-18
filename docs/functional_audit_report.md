@@ -1,5 +1,8 @@
 # ZenithX ERP Functional Audit Report
 
+> [!WARNING]
+> **HISTORICAL DOCUMENT**: This audit report describes the legacy PySide6 (Qt) frontend architecture (Phase 0). The current application uses React, TypeScript, and Tauri for the frontend and desktop shell. This document is preserved for historical context only.
+
 Date: 2026-07-05
 
 ## Validation Summary

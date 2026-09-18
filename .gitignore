@@ -27,6 +27,7 @@ env/
 .env
 .env.*
 !.env.example
+jwt.key*
 
 # ----- Node & Frontend -----
 node_modules/
@@ -48,15 +49,15 @@ database/*.db
 data/
 
 # ----- Application Runtime Data -----
-uploads/
-documents/
-drafts/
-exports/
-logos/
-settings/
-backups/
-temp/
-cache/
+/uploads/
+/documents/
+/drafts/
+/exports/
+/logos/
+/settings/
+/backups/
+/temp/
+/cache/
 
 # ----- Logs -----
 logs/
