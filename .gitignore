@@ -101,3 +101,8 @@ $RECYCLE.BIN/
 .agents/
 scratch/
 phase_*.md
+
+# ----- Build & Packaging -----
+build_backend/backend/
+frontend/src-tauri/bin/backend.exe
+

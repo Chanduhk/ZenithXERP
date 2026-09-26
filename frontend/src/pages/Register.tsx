@@ -37,7 +37,13 @@ export function Register() {
     },
     onError: (error: any) => {
       const detail = error.response?.data?.detail;
-      setErrorMsg(typeof detail === 'string' ? detail : 'Registration failed. Please try again.');
+      if (typeof detail === 'string') {
+        setErrorMsg(detail);
+      } else if (Array.isArray(detail)) {
+        setErrorMsg(detail.map((err: any) => err.msg).join(', '));
+      } else {
+        setErrorMsg('Registration failed. Please try again.');
+      }
     }
   });
 

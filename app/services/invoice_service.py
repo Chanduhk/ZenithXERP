@@ -189,7 +189,7 @@ class InvoiceService:
         self._recalculate_invoice(invoice)
         self._replace_payments(invoice, data)
         self._sync_payment_state(invoice)
-        
+
         # Do not apply stock deduction or save to DB
         return invoice
 
@@ -197,6 +197,14 @@ class InvoiceService:
         """Convert a quotation/estimate/BOQ into a real invoice."""
         if not self._quotation_repo:
             raise ValidationError("Quotation conversion is not available in this application session.")
+
+        # 1. Idempotency check: If an invoice already exists for this quotation, return it immediately.
+        existing = self._repo._session.query(Invoice).filter_by(
+            company_id=company_id, quotation_id=quotation_id, is_deleted=False
+        ).first()
+        if existing:
+            return existing
+
         quotation = self._quotation_repo.get_quotation_with_details(quotation_id)
         if not quotation or quotation.company_id != company_id:
             raise EntityNotFoundError("Quotation", quotation_id)
@@ -229,10 +237,35 @@ class InvoiceService:
         if not payload["items"]:
             raise ValidationError("Quotation has no billable line items to convert.")
 
-        invoice = self.create_invoice(company_id, payload)
-        quotation.status = QuotationStatus.ACCEPTED
-        quotation.bump_version()
-        self._quotation_repo.update(quotation)
+        from sqlalchemy.exc import IntegrityError
+
+        invoice = None
+        max_retries = 3
+        for attempt in range(max_retries):
+            # Check again in case another thread committed it
+            existing = self._repo._session.query(Invoice).filter_by(
+                company_id=company_id, quotation_id=quotation_id, is_deleted=False
+            ).first()
+            if existing:
+                return existing
+
+            try:
+                # self.create_invoice calls _repo.create() which does its own commit/rollback
+                invoice = self.create_invoice(company_id, payload)
+
+                # If create_invoice succeeded, now we update quotation
+                quotation.status = QuotationStatus.ACCEPTED
+                quotation.bump_version()
+                self._quotation_repo.update(quotation)
+                break  # Success
+            except IntegrityError as e:
+                if "invoices.invoice_number" in str(e):
+                    if attempt == max_retries - 1:
+                        raise ValidationError("Failed to generate unique invoice number after multiple retries.")
+                    # Let the loop retry and get a new sequence number
+                    continue
+                raise # Re-raise if it's a different IntegrityError
+
         return invoice
 
     def _recalculate_invoice(self, invoice: Invoice) -> None:
@@ -255,7 +288,7 @@ class InvoiceService:
             # Tax calculation
             tax_rate = item.tax_rate or 0.0
             taxes = self._gst_service.calculate_gst(taxable, tax_rate, invoice.is_inter_state)
-            
+
             item.cgst_amount = taxes["cgst"]
             item.sgst_amount = taxes["sgst"]
             item.igst_amount = taxes["igst"]
@@ -276,13 +309,13 @@ class InvoiceService:
         invoice.discount_amount = 0.0
 
         total = subtotal + cgst_total + sgst_total + igst_total
-        
+
         # Round off
         rounded, diff = self._gst_service.round_off_amount(total)
         invoice.round_off = diff
         invoice.grand_total = rounded
         invoice.balance_due = rounded - (invoice.amount_paid or 0.0)
-        
+
         # Amount in words
         invoice.amount_in_words = self._gst_service.amount_in_words(rounded)
 
@@ -384,14 +417,14 @@ class InvoiceService:
             if not product or not product.track_inventory:
                 continue
             qty = float(item.quantity or 0)
-            
+
             if product.current_stock < qty:
                 raise ValidationError(
                     f"Insufficient stock for {product.name}. Available: {product.current_stock:g}, required: {qty:g}."
                 )
             new_stock = float(product.current_stock or 0) - qty
             stock_change = -qty
-                
+
             product.current_stock = new_stock
             product.bump_version()
             self._inventory_service.record_invoice_movement(invoice.company_id, product.id, stock_change, invoice.id, product.current_stock)
@@ -404,10 +437,10 @@ class InvoiceService:
             if not product or not product.track_inventory:
                 continue
             qty = float(item.quantity or 0)
-            
+
             new_stock = float(product.current_stock or 0) + qty
             stock_change = qty
-                
+
             product.current_stock = new_stock
             product.bump_version()
             self._inventory_service.record_invoice_movement(invoice.company_id, product.id, stock_change, invoice.id, product.current_stock)

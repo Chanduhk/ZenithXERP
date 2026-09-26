@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:backend": "cd .. && .venv\\Scripts\\python.exe build_backend.py",
+    "build:all": "npm run build:backend && npm run build && npm run tauri build",
     "lint": "oxlint",
     "preview": "vite preview",
     "tauri": "tauri"

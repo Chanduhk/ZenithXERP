@@ -98,6 +98,10 @@ class AppSettings:
     # ── Derived (not from env) ──────────────────────────────────────────
     _jwt_secret_generated: bool = field(default=False, repr=False, compare=False)
 
+    # ── Encryption ──────────────────────────────────────────────────────
+    ENCRYPTION_KEY: str = ""
+    _encryption_key_generated: bool = field(default=False, repr=False, compare=False)
+
     # ── Factory ─────────────────────────────────────────────────────────
 
     @classmethod
@@ -123,6 +127,14 @@ class AppSettings:
         if not jwt_secret:
             jwt_secret = secrets.token_urlsafe(64)
             jwt_generated = True
+
+        # Resolve Encryption Key
+        encryption_key = _env("ENCRYPTION_KEY")
+        encryption_key_generated = False
+        if not encryption_key:
+            from cryptography.fernet import Fernet
+            encryption_key = Fernet.generate_key().decode()
+            encryption_key_generated = True
 
         return cls(
             # Application
@@ -158,6 +170,8 @@ class AppSettings:
             FRONTEND_BASE_URL=_env("FRONTEND_BASE_URL", "http://localhost:5173"),
             # Internal
             _jwt_secret_generated=jwt_generated,
+            ENCRYPTION_KEY=encryption_key,
+            _encryption_key_generated=encryption_key_generated,
         )
 
     # ── Convenience Properties ──────────────────────────────────────────

@@ -75,7 +75,7 @@ class CommunicationService:
             doc = self._quotation_repo.get_by_id(document_id)
             if not doc or doc.company_id != company_id:
                 return {"success": False, "error": "Quotation not found"}
-            doc_number = doc.quotation_number
+            doc_number = doc.document_number
         else:
             return {"success": False, "error": "Unsupported document type"}
 

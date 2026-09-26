@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional, List
 from datetime import date
 
@@ -20,8 +20,7 @@ class QuotationLineItemResponse(BaseModel):
     total: float
     sort_order: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class QuotationRoomResponse(BaseModel):
     id: str
@@ -30,16 +29,14 @@ class QuotationRoomResponse(BaseModel):
     sort_order: int
     line_items: List[QuotationLineItemResponse] = []
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class CustomerBrief(BaseModel):
     id: str
     name: str
     customer_code: Optional[str] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class QuotationBase(BaseModel):
     id: str
@@ -62,8 +59,7 @@ class QuotationBase(BaseModel):
 class QuotationListResponse(QuotationBase):
     customer: Optional[CustomerBrief] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class QuotationDetailResponse(QuotationBase):
     customer: Optional[CustomerBrief] = None
@@ -75,8 +71,7 @@ class QuotationDetailResponse(QuotationBase):
     taxable_amount: float = 0.0
     round_off: float = 0.0
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class QuotationItemCreate(BaseModel):
     product_id: Optional[str] = None

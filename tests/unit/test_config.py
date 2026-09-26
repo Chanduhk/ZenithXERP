@@ -126,7 +126,7 @@ class TestAppPaths:
         expected_keys = {
             "project_root", "app_data_root", "data_dir", "database_dir",
             "database_file", "drafts_dir", "logs_dir", "backups_dir",
-            "settings_dir", "logos_dir", "exports_dir", "temp_dir",
+            "settings_dir", "config_dir", "logos_dir", "exports_dir", "temp_dir",
             "plugins_dir", "documents_dir", "uploads_dir", "assets_dir", "themes_dir",
         }
         assert set(summary.keys()) == expected_keys

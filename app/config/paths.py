@@ -107,6 +107,13 @@ class AppPaths:
         return d
 
     @property
+    def config_dir(self) -> Path:
+        """Directory for persistent configuration files and keys."""
+        d = self.app_data_root / AppConstants.CONFIG_SUBFOLDER
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    @property
     def settings_dir(self) -> Path:
         d = self.app_data_root / AppConstants.SETTINGS_SUBFOLDER
         d.mkdir(parents=True, exist_ok=True)
@@ -127,7 +134,8 @@ class AppPaths:
     @property
     def database_file(self) -> Path:
         """Full path to the SQLite database file."""
-        if self._db_path_override:
+        is_production = self.environment == "production" or getattr(sys, "frozen", False)
+        if self._db_path_override and not is_production:
             self._db_path_override.parent.mkdir(parents=True, exist_ok=True)
             return self._db_path_override
         return self.database_dir / AppConstants.DB_FILENAME
@@ -291,6 +299,7 @@ class AppPaths:
             "drafts_dir": str(self.drafts_dir),
             "logs_dir": str(self.logs_dir),
             "backups_dir": str(self.backups_dir),
+            "config_dir": str(self.config_dir),
             "settings_dir": str(self.settings_dir),
             "logos_dir": str(self.logos_dir),
             "exports_dir": str(self.exports_dir),

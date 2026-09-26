@@ -103,8 +103,10 @@ class AppConfig:
                 )
                 raise ConfigurationError(error_msg)
 
-            # Resolve paths
-            db_override = Path(settings.DB_PATH) if settings.DB_PATH else None
+            # Resolve paths - ignore DB_PATH in production to enforce %APPDATA%
+            import sys
+            is_production = settings.ENVIRONMENT == "production" or getattr(sys, "frozen", False)
+            db_override = Path(settings.DB_PATH) if settings.DB_PATH and not is_production else None
             paths = AppPaths(
                 environment=settings.ENVIRONMENT,
                 project_root=project_root,
@@ -112,17 +114,63 @@ class AppConfig:
             )
 
             if settings._jwt_secret_generated:
-                # To ensure login sessions persist across app restarts, we must persist 
-                # the auto-generated JWT secret to a stable file.
-                jwt_key_file = paths.settings_dir / "jwt.key"
-                if jwt_key_file.exists():
-                    saved_secret = jwt_key_file.read_text(encoding="utf-8").strip()
-                    if saved_secret:
-                        import dataclasses
-                        settings = dataclasses.replace(settings, JWT_SECRET=saved_secret, _jwt_secret_generated=False)
+                # To ensure login sessions persist across app restarts, we must persist
+                # the auto-generated JWT secret to a stable file under %APPDATA%\ZenithXERP\config\.
+                jwt_config_file = paths.config_dir / "jwt.key"
+                jwt_legacy_file = paths.settings_dir / "jwt.key"
+
+                saved_secret = None
+                if jwt_config_file.exists():
+                    val = jwt_config_file.read_text(encoding="utf-8").strip()
+                    if val:
+                        saved_secret = val
+                elif jwt_legacy_file.exists():
+                    val = jwt_legacy_file.read_text(encoding="utf-8").strip()
+                    if val:
+                        saved_secret = val
+                        # Migrate legacy key to config_dir safely
+                        try:
+                            paths.config_dir.mkdir(parents=True, exist_ok=True)
+                            jwt_config_file.write_text(val, encoding="utf-8")
+                            logger.info("Migrated legacy JWT key from settings/ to config/")
+                        except Exception as e:
+                            logger.warning("Could not copy legacy JWT key to config/: %s", e)
+
+                if saved_secret:
+                    import dataclasses
+                    settings = dataclasses.replace(settings, JWT_SECRET=saved_secret, _jwt_secret_generated=False)
                 else:
-                    paths.settings_dir.mkdir(parents=True, exist_ok=True)
-                    jwt_key_file.write_text(settings.JWT_SECRET, encoding="utf-8")
+                    paths.config_dir.mkdir(parents=True, exist_ok=True)
+                    jwt_config_file.write_text(settings.JWT_SECRET, encoding="utf-8")
+
+            if settings._encryption_key_generated:
+                # Same for the integration encryption key under %APPDATA%\ZenithXERP\config\.
+                enc_config_file = paths.config_dir / "encryption.key"
+                enc_legacy_file = paths.settings_dir / "encryption.key"
+
+                saved_enc = None
+                if enc_config_file.exists():
+                    val = enc_config_file.read_text(encoding="utf-8").strip()
+                    if val:
+                        saved_enc = val
+                elif enc_legacy_file.exists():
+                    val = enc_legacy_file.read_text(encoding="utf-8").strip()
+                    if val:
+                        saved_enc = val
+                        # Migrate legacy key to config_dir safely
+                        try:
+                            paths.config_dir.mkdir(parents=True, exist_ok=True)
+                            enc_config_file.write_text(val, encoding="utf-8")
+                            logger.info("Migrated legacy encryption key from settings/ to config/")
+                        except Exception as e:
+                            logger.warning("Could not copy legacy encryption key to config/: %s", e)
+
+                if saved_enc:
+                    import dataclasses
+                    settings = dataclasses.replace(settings, ENCRYPTION_KEY=saved_enc, _encryption_key_generated=False)
+                else:
+                    paths.config_dir.mkdir(parents=True, exist_ok=True)
+                    enc_config_file.write_text(settings.ENCRYPTION_KEY, encoding="utf-8")
 
             instance = cls(settings=settings, paths=paths)
             cls._instance = instance
@@ -134,7 +182,7 @@ class AppConfig:
                 settings.DB_DRIVER,
             )
             if settings._jwt_secret_generated:
-                logger.debug("JWT_SECRET auto-generated and persisted to %s", jwt_key_file)
+                logger.debug("JWT_SECRET auto-generated and persisted to %s", paths.config_dir / "jwt.key")
 
             for path_name, path_value in paths.summary().items():
                 logger.debug("  %s = %s", path_name, path_value)

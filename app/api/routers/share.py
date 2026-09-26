@@ -101,18 +101,15 @@ async def get_shared_document(
             )
         doc_number = getattr(document, "document_number", doc_id)
 
-    # 3. Create a short-lived internal render token for Playwright
-    render_token = pdf_render_service.create_render_token(doc_type, doc_id, company_id)
+    # 3. Generate PDF using PDFService
+    from app.services.pdf_service import PDFService
+    pdf_service = container.resolve(PDFService)
 
-    # 4. Construct the isolated print URL for Playwright
-    frontend_url = (
-        f"{settings.FRONTEND_BASE_URL.rstrip('/')}"
-        f"/print/{doc_type}/{doc_id}?render_token={render_token}"
-    )
-
-    # 5. Generate PDF via the existing canonical pipeline
     try:
-        pdf_bytes = await pdf_render_service.generate_pdf(frontend_url)
+        if doc_type == "invoice":
+            pdf_path = pdf_service.generate_invoice_pdf(document, company)
+        else:
+            pdf_path = pdf_service.generate_quotation_pdf(document, company)
     except Exception as e:
         logger.error(f"Share PDF generation failed for {doc_type}/{doc_id}: {e}")
         return JSONResponse(
@@ -120,12 +117,12 @@ async def get_shared_document(
             content={"detail": "Failed to generate the document. Please try again later."},
         )
 
-    # 6. Return PDF inline for browser viewing
+    # 4. Return PDF inline for browser viewing
+    from fastapi.responses import FileResponse
     filename = f"{doc_type.title()}_{doc_number}.pdf"
-    return Response(
-        content=pdf_bytes,
+    return FileResponse(
+        path=pdf_path,
         media_type="application/pdf",
-        headers={
-            "Content-Disposition": f'inline; filename="{filename}"',
-        },
+        filename=filename,
+        content_disposition_type="inline"
     )

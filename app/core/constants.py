@@ -79,6 +79,7 @@ class AppConstants:
     DATA_SUBFOLDER: str = "data"
     DATABASE_SUBFOLDER: str = "database"
     DRAFTS_SUBFOLDER: str = "drafts"
+    CONFIG_SUBFOLDER: str = "config"
     SETTINGS_SUBFOLDER: str = "settings"
     LOGOS_SUBFOLDER: str = "logos"
     EXPORTS_SUBFOLDER: str = "exports"

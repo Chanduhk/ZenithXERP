@@ -47,6 +47,22 @@ class PDFService:
         renderer.render()
         return str(filepath)
 
+    def generate_invoice_pdf(self, invoice, company: Company) -> str:
+        """Generate a professional invoice PDF and return its path."""
+        filename = f"Invoice_{invoice.invoice_number.replace('/', '_')}.pdf"
+        filepath = self.output_dir / filename
+        renderer = _InvoicePDFRenderer(filepath, invoice, company)
+        renderer.render()
+        return str(filepath)
+
+    def generate_quotation_pdf(self, quotation, company: Company) -> str:
+        """Generate a professional quotation PDF and return its path."""
+        filename = f"Quotation_{quotation.document_number.replace('/', '_')}.pdf"
+        filepath = self.output_dir / filename
+        renderer = _QuotationPDFRenderer(filepath, quotation, company)
+        renderer.render()
+        return str(filepath)
+
     def generate_vendor_return_pdf(self, return_record, company: Company) -> str:
         """Generate a clean, professional vendor return PDF and return its path."""
         filename = f"VendorReturn_{return_record.return_number.replace('/', '_')}.pdf"
@@ -83,7 +99,86 @@ class PDFService:
         return str(filepath)
 
 
-class _VendorBillPDFRenderer:
+class _InvoicePDFRenderer:
+    def __init__(self, filepath: Path, invoice, company: Company):
+        self.filepath = filepath
+        self.invoice = invoice
+        self.company = company
+        self.customer = invoice.customer
+        self.s = getattr(company, "settings", None)
+        if self.s:
+            self.s = getattr(self.s, "pdf", None)
+        # Ensure we have default settings if missing
+        if not self.s:
+            class DummySettings:
+                def __getattr__(self, item):
+                    return None
+            self.s = DummySettings()
+            self.s.header_color = getattr(company, "accent_color", "#333333") or "#333333"
+            self.s.primary_color = getattr(company, "accent_color", "#333333") or "#333333"
+            self.s.accent_color = getattr(company, "accent_color", "#333333") or "#333333"
+            self.s.cream_color = "#F9F9F9"
+            self.s.border_color = "#DDDDDD"
+            self.s.table_header_color = "#EEEEEE"
+            self.s.company_font_size = 20
+            self.s.title_font_size = 16
+            self.s.table_font_size = 10
+            self.s.enable_logo = False
+            self.s.logo_width = 100
+            self.s.logo_height = 50
+            self.s.header_height = 100
+            self.s.footer_height = 50
+            self.s.enable_signature = False
+            self.s.enable_footer = False
+            self.s.enable_qr = False
+            self.s.enable_page_numbers = True
+            self.s.terms_and_conditions = ""
+            self.s.row_height = 20
+            self.s.invoice_title = ""
+            self.s.footer_text = ""
+            self.s.signature_label = "Authorized Signatory"
+            self.s.bank_details = None
+            self.s.enable_terms = False
+
+        self.width, self.height = A4
+        self.c = canvas.Canvas(str(filepath), pagesize=A4)
+        self.margin = int(self.s.margin) if hasattr(self.s, 'margin') and self.s.margin else 40
+        self.left = self.margin
+        self.right = self.width - self.margin
+        self.content_width = self.right - self.left
+        self.top = self.height - self.margin
+        self.bottom = self.margin
+
+        # Prepare rows
+        self.rows = []
+        for item in invoice.items:
+            self.rows.append({
+                "sl": str(item.sort_order + 1),
+                "description": item.description,
+                "uom": item.unit,
+                "qty": str(item.quantity),
+                "hsn": getattr(item, 'hsn_code', ''),
+                "rate": self._money(item.rate),
+                "gst": f"{item.tax_rate}%",
+                "amount": self._money(getattr(item, "total_amount", getattr(item, "total", 0.0)))
+            })
+
+    def render(self) -> None:
+        pages = self._paginate()
+        total_pages = len(pages)
+        for i, page_rows in enumerate(pages):
+            self._draw_background()
+            y = self._draw_header(i + 1, total_pages)
+            if i == 0:
+                y = self._draw_title(y)
+                y = self._draw_party_details(y)
+            y = self._draw_table(y, page_rows, i + 1)
+            if i == total_pages - 1:
+                self._draw_final_sections(y)
+            self._draw_page_number(i + 1, total_pages)
+            self.c.showPage()
+        self.c.save()
+
     def _paginate(self) -> list[list[dict[str, Any]]]:
         header_y = self.top - self._header_height() - 54 - 116
         table_header = 30
@@ -400,7 +495,7 @@ class _VendorBillPDFRenderer:
         return y - box_h
 
     def _draw_thank_you(self, y: float) -> float:
-        text = self.s.thank_you_message
+        text = getattr(self.s, 'thank_you_message', None) or "Thank you for your business!"
         text_width = min(self.content_width - 100, self.c.stringWidth(text, "Times-Roman", 10) + 36)
         x = (self.width - text_width) / 2
         self._round_rect(x, y - 24, text_width, 24, "#F8EFE5", self.s.border_color)
@@ -639,8 +734,60 @@ class _VendorBillPDFRenderer:
 
     def _money(self, value) -> str:
         amount = float(value or 0)
-        symbol = self.company.currency_symbol if hasattr(self.company, 'currency_symbol') and self.company.currency_symbol else "Γé╣"
+        symbol = self.company.currency_symbol if hasattr(self.company, 'currency_symbol') and self.company.currency_symbol else "₹"
         return f"{symbol} {amount:,.2f}"
+
+
+class _QuotationPDFRenderer(_InvoicePDFRenderer):
+    def __init__(self, filepath: Path, quotation, company: Company):
+        # Create a proxy or adapt quotation so it behaves like invoice
+        class QuotationAsInvoice:
+            def __init__(self, q):
+                self.q = q
+                self.customer = q.customer
+                self.invoice_number = q.document_number
+                self.invoice_date = q.document_date
+                self.due_date = q.valid_until
+                self.subtotal = q.subtotal
+                self.cgst_total = 0.0
+                self.sgst_total = 0.0
+                self.igst_total = 0.0
+                self.cess_total = 0.0
+                self.round_off = 0.0
+                self.tax_total = q.tax_total
+                self.grand_total = q.grand_total
+                self.payments = []
+                self.amount_paid = 0.0
+                self.balance_due = q.grand_total
+                self.status = q.status
+                self.invoice_type = None
+
+                # Flatten items
+                self.items = []
+                sort_order = 0
+                for room in q.rooms:
+                    for line in room.line_items:
+                        class FakeItem:
+                            def __init__(self, l, order):
+                                self.sort_order = order
+                                self.description = f"{room.name}: {l.description}" if room.name != "Default Room" else l.description
+                                self.unit = l.unit or "Nos"
+                                self.quantity = l.quantity
+                                self.hsn_code = ""
+                                self.rate = l.unit_price
+                                self.tax_rate = l.tax_rate or 0.0
+                                self.total_amount = l.total
+                        self.items.append(FakeItem(line, sort_order))
+                        sort_order += 1
+
+            def __getattr__(self, attr):
+                return getattr(self.q, attr)
+
+        super().__init__(filepath, QuotationAsInvoice(quotation), company)
+
+    def _document_title(self) -> str:
+        return "Quotation / Estimate"
+
 
 
 class _VendorBillPDFRenderer:
@@ -795,11 +942,11 @@ class _VendorBillPDFRenderer:
             prod_name = ""
             if hasattr(item, "product") and item.product:
                 prod_name = getattr(item.product, "name", "")
-            
+
             product_name = prod_name
             if desc and desc != prod_name:
                 product_name = f"{prod_name} - {desc}" if prod_name else desc
-                
+
             values = [
                 str(idx),
                 product_name[:35],
@@ -836,15 +983,15 @@ class _VendorBillPDFRenderer:
             ("Taxable Amount", f"{symbol} {float(bill.taxable_amount or 0):,.2f}"),
             ("Tax Amount", f"{symbol} {float(bill.tax_amount or 0):,.2f}"),
         ]
-        
+
         credit = float(getattr(bill, 'credit_amount', 0) or 0)
         debit = float(getattr(bill, 'debit_amount', 0) or 0)
-        
+
         if credit > 0:
             totals.append(("Credit Amount", f"-{symbol} {credit:,.2f}"))
         if debit > 0:
             totals.append(("Debit Amount", f"{symbol} {debit:,.2f}"))
-            
+
         grand = ("Grand Total", f"{symbol} {float(bill.total_amount or 0):,.2f}")
 
         self.c.setFont("Helvetica", 9)
@@ -887,7 +1034,7 @@ class _VendorBillPDFRenderer:
         self.c.setFont("Helvetica", 7)
         self.c.setFillColor(self.TEXT_SECONDARY)
         self.c.drawString(self.left, 25, f"Generated on {datetime.now().strftime('%d-%b-%Y %H:%M')}")
-        self.c.drawRightString(self.right, 25, "Powered by VinyasSmartERP")
+        self.c.drawRightString(self.right, 25, "Powered by ZenithX ERP")
 
 
 class _PaymentHistoryPDFRenderer:
@@ -1040,7 +1187,7 @@ class _PaymentHistoryPDFRenderer:
         self.c.setFont("Helvetica", 7)
         self.c.setFillColor(self.TEXT_SECONDARY)
         self.c.drawString(self.left, 25, f"Generated on {datetime.now().strftime('%d-%b-%Y %H:%M')}")
-        self.c.drawRightString(self.right, 25, "Powered by VinyasSmartERP")
+        self.c.drawRightString(self.right, 25, "Powered by ZenithX ERP")
 
 
 class _ReportPDFRenderer:
@@ -1151,11 +1298,11 @@ class _ReportPDFRenderer:
         self.c.setFont("Helvetica", 7)
         self.c.setFillColor(self.TEXT_SECONDARY)
         self.c.drawString(self.left, 25, f"Generated on {datetime.now().strftime('%d-%b-%Y %H:%M')}")
-        self.c.drawRightString(self.right, 25, "Powered by VinyasSmartERP")
+        self.c.drawRightString(self.right, 25, "Powered by ZenithX ERP")
 
 class _VendorReturnPDFRenderer(_VendorBillPDFRenderer):
     """Simple, professional vendor return PDF ΓÇö extends vendor bill layout."""
-    
+
     def _draw_header(self) -> None:
         """Top banner with company name and VENDOR RETURN title."""
         banner_h = 60
@@ -1265,7 +1412,7 @@ class _VendorReturnPDFRenderer(_VendorBillPDFRenderer):
             prod_name = ""
             if hasattr(item, "product") and item.product:
                 prod_name = getattr(item.product, "name", "")
-                
+
             values = [
                 str(idx),
                 prod_name[:35],
@@ -1296,7 +1443,7 @@ class _VendorReturnPDFRenderer(_VendorBillPDFRenderer):
     def _draw_totals(self) -> None:
         bill = self.bill
         symbol = self.company.currency_symbol if hasattr(self.company, 'currency_symbol') and self.company.currency_symbol else "Γé╣"
-        
+
         tax_amount = getattr(bill, "tax_amount", None)
         if tax_amount is None:
             tax_amount = sum(float(getattr(item, "tax_amount", 0) or 0) for item in getattr(bill, "items", []) or [])
@@ -1304,7 +1451,7 @@ class _VendorReturnPDFRenderer(_VendorBillPDFRenderer):
         totals = [
             ("Tax Amount", f"{symbol} {float(tax_amount):,.2f}"),
         ]
-            
+
         grand = ("Grand Total", f"{symbol} {float(getattr(bill, 'total_amount', 0) or 0):,.2f}")
 
         self.c.setFont("Helvetica", 9)
@@ -1327,7 +1474,7 @@ class _VendorReturnPDFRenderer(_VendorBillPDFRenderer):
 
 class _SalesReturnPDFRenderer(_VendorReturnPDFRenderer):
     """Simple, professional sales return PDF ΓÇö extends vendor return layout."""
-    
+
     def _draw_header(self) -> None:
         banner_h = 60
         self.c.setFillColor(self.HEADER_BG)

@@ -1,10 +1,11 @@
 """
-Additive SQLite schema migration for local desktop databases.
+SQLiteSchemaMigrator — Embedded Desktop SQLite Schema Migration Mechanism.
 
+Official embedded desktop SQLite schema migration mechanism for ZenithX ERP.
 SQLite does not alter existing tables when SQLAlchemy metadata changes.
-This migrator keeps user databases compatible with the current ORM by
-creating missing tables, adding missing columns, and creating indexes
-without dropping or recreating existing data.
+This migrator keeps user databases compatible with the current ORM across
+application updates by creating missing tables, adding missing columns, and
+creating indexes without dropping, replacing, or recreating existing data.
 """
 
 from __future__ import annotations
@@ -22,7 +23,11 @@ logger = logging.getLogger("app.database")
 
 
 class SQLiteSchemaMigrator:
-    """Idempotent, additive migrator for SQLAlchemy metadata on SQLite."""
+    """Embedded desktop SQLite schema migration mechanism for ZenithX ERP.
+
+    Provides idempotent, additive migration for SQLAlchemy metadata on SQLite.
+    Protects user data across updates while synchronizing table and column definitions.
+    """
 
     def __init__(self, engine: Engine):
         self._engine = engine

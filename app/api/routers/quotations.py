@@ -219,13 +219,11 @@ async def generate_quotation_pdf(
     """
     Generate an A4 PDF for a quotation using the canonical React template.
     """
-    from fastapi.responses import Response
-    from app.services.pdf_render_service import PDFRenderService
-    from app.config.app_config import AppConfig
+    from fastapi.responses import FileResponse
+    from app.services.pdf_service import PDFService
     
     quotation_service = container.resolve(QuotationService)
-    pdf_render_service = container.resolve(PDFRenderService)
-    settings = AppConfig.get_instance().settings
+    pdf_service = container.resolve(PDFService)
     
     try:
         quotation = quotation_service.get_quotation_details(quotation_id)
@@ -234,23 +232,21 @@ async def generate_quotation_pdf(
     except EntityNotFoundError:
         raise HTTPException(status_code=404, detail="Quotation not found")
         
-    # Generate ONE-TIME render token
-    token = pdf_render_service.create_render_token("quotation", quotation_id, company_id)
-    
-    # Construct isolated print URL
-    frontend_url = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/print/quotation/{quotation_id}?render_token={token}"
-    
     try:
-        pdf_bytes = await pdf_render_service.generate_pdf(frontend_url)
-        return Response(
-            content=pdf_bytes,
+        from app.models.company import Company
+        # company should be fetched from session or repo
+        company = quotation_service._repo._session.query(Company).filter_by(id=company_id).first()
+        pdf_path = pdf_service.generate_quotation_pdf(quotation, company)
+        return FileResponse(
+            path=pdf_path,
             media_type="application/pdf",
-            headers={
-                "Content-Disposition": f'attachment; filename="Quotation_{quotation.document_number}.pdf"'
-            }
+            filename=f"Quotation_{quotation.document_number}.pdf",
+            content_disposition_type="attachment"
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"PDF Generation failed: {e}")
 
 
 @router.post("/{quotation_id}/share-link")

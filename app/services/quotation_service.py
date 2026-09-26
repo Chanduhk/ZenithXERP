@@ -22,10 +22,10 @@ logger = logging.getLogger(__name__)
 
 class QuotationService:
     """Business logic for Quotations, Estimates, and BOQ."""
-    
+
     def __init__(
-        self, 
-        repo: QuotationRepository, 
+        self,
+        repo: QuotationRepository,
         project_repo: BaseRepository[Project],
         notification_service: NotificationService | None = None,
         pdf_service: Any = None,
@@ -42,10 +42,10 @@ class QuotationService:
             doc_number = self._next_document_number(company_id)
             data = dict(data)
             data["document_number"] = doc_number
-            
+
         if self._repo.get_by_document_number(company_id, doc_number):
             raise IntegrityError(f"Document {doc_number} already exists.")
-            
+
         quotation = Quotation(company_id=company_id)
         quotation.update_from_dict(self._header_data(data))
         if not quotation.document_date:
@@ -57,10 +57,10 @@ class QuotationService:
         self._replace_items(quotation, data.get("items") or [])
         self._recalculate_totals(quotation)
         created_quotation = self._repo.create(quotation)
-        
+
         if self._notification_service:
             # Note: We don't have direct access to customer name here easily since it's lazy loaded
-            # but we can get it from project_repo session if needed. 
+            # but we can get it from project_repo session if needed.
             self._notification_service.broadcast_event(
                 company_id=company_id,
                 event_type="quotation_created",
@@ -70,7 +70,7 @@ class QuotationService:
                 entity_type="quotation",
                 entity_id=created_quotation.id
             )
-            
+
         return created_quotation
 
     def build_preview_quotation(self, company_id: str, data: Dict[str, Any]) -> Quotation:
@@ -78,24 +78,24 @@ class QuotationService:
         customer_id = data.get("customer_id")
         if not customer_id:
             raise ValidationError("Customer is required to preview quotation.")
-            
+
         # Since we just need the customer for PDF rendering, we can fetch it via project repo's session if needed,
-        # but the PDF renderer only uses customer.name. Let's just create a dummy customer object 
-        # or fetch it if we had a customer repo. 
+        # but the PDF renderer only uses customer.name. Let's just create a dummy customer object
+        # or fetch it if we had a customer repo.
         # Fetch customer via standard means if available
         # Wait, the Quotation PDF uses `quotation.customer`. Let's mock it if not available, or fetch it.
         # Actually, let's just populate the quotation object, the PDF rendering will try to access quotation.customer.
-        
+
         quotation = Quotation(
             id="preview_id",
             company_id=company_id,
             status=QuotationStatus.DRAFT,
         )
-        
+
         doc_number = data.get("document_number") or "PREVIEW"
         data = dict(data)
         data["document_number"] = doc_number
-        
+
         quotation.update_from_dict(self._header_data(data))
         if not quotation.document_date:
             quotation.document_date = date.today()
@@ -103,19 +103,19 @@ class QuotationService:
             quotation.valid_until = quotation.document_date + timedelta(days=30)
         if not quotation.document_type:
             quotation.document_type = DocumentType.QUOTATION
-            
+
         self._replace_items(quotation, data.get("items") or [])
         self._recalculate_totals(quotation)
-        
+
         # To make PDF preview work, we need customer object attached
         from app.models.customer import Customer
         customer = self._project_repo._session.query(Customer).filter_by(id=customer_id).first()
         if not customer:
             raise EntityNotFoundError("Customer", customer_id)
         quotation.customer = customer
-        
+
         self._attach_tax_breakdown(quotation)
-        
+
         return quotation
 
     def update_quotation(self, quotation_id: str, data: Dict[str, Any]) -> Quotation:
@@ -172,7 +172,7 @@ class QuotationService:
         quotation = self.get_quotation_details(quotation_id)
         quotation.status = QuotationStatus.CONVERTED_TO_INVOICE
         updated = self._repo.update(quotation)
-        
+
         if self._notification_service:
             self._notification_service.broadcast_event(
                 company_id=quotation.company_id,
@@ -183,32 +183,33 @@ class QuotationService:
                 entity_type="quotation",
                 entity_id=updated.id
             )
-            
+
         return updated
 
     def get_quotation_details(self, quotation_id: str) -> Quotation:
         """Fetch full quotation including rooms and items."""
-        quotation = self._repo.get_quotation_with_details(quotation_id)
-        if not quotation:
-            raise EntityNotFoundError("Quotation", quotation_id)
-        
-        self._attach_tax_breakdown(quotation)
-        return quotation
+        with self._repo._session.no_autoflush:
+            quotation = self._repo.get_quotation_with_details(quotation_id)
+            if not quotation:
+                raise EntityNotFoundError("Quotation", quotation_id)
+
+            self._attach_tax_breakdown(quotation)
+            return quotation
 
     def add_room(self, quotation_id: str, name: str, description: str = "") -> QuotationRoom:
         """Add a room to a quotation."""
         quotation = self.get_quotation_details(quotation_id)
-        
+
         sort_order = len(quotation.rooms)
         room = QuotationRoom(
-            quotation_id=quotation_id, 
+            quotation_id=quotation_id,
             company_id=quotation.company_id,
-            name=name, 
+            name=name,
             description=description,
             sort_order=sort_order
         )
         quotation.rooms.append(room)
-        
+
         # Save updates via repo
         self._repo.update(quotation)
         return room
@@ -216,38 +217,38 @@ class QuotationService:
     def add_line_item(self, quotation_id: str, room_id: str, item_data: Dict[str, Any]) -> QuotationLineItem:
         """Add a material or labor line item to a specific room."""
         quotation = self.get_quotation_details(quotation_id)
-        
+
         # Find the room
         target_room = next((r for r in quotation.rooms if r.id == room_id), None)
         if not target_room:
             raise EntityNotFoundError("Room", room_id)
-            
+
         # Calculate financial fields for this item
         qty = float(item_data.get("quantity", 1.0))
         unit_cost = float(item_data.get("unit_cost", 0.0))
         markup = float(item_data.get("markup_percentage", 0.0))
-        
+
         # Determine Unit Price based on Cost and Markup if not explicitly provided
         unit_price = float(item_data.get("unit_price", 0.0))
         if unit_price == 0.0 and unit_cost > 0:
             unit_price = unit_cost * (1 + (markup / 100))
             item_data["unit_price"] = unit_price
-            
+
         total = qty * unit_price
         item_data["total"] = total
-        
+
         item = QuotationLineItem(
-            room_id=room_id, 
+            room_id=room_id,
             company_id=quotation.company_id,
             sort_order=len(target_room.line_items)
         )
         item.update_from_dict(item_data)
-        
+
         target_room.line_items.append(item)
-        
+
         # Recalculate quotation totals
         self._recalculate_totals(quotation)
-        
+
         self._repo.update(quotation)
         return item
 
@@ -255,26 +256,26 @@ class QuotationService:
         """Recalculate subtotal, taxes, and grand total."""
         subtotal = 0.0
         tax_total = 0.0
-        
+
         for room in quotation.rooms:
             for item in room.line_items:
                 # Recalculate line total just to be safe
                 item.total = item.quantity * item.unit_price
                 subtotal += item.total
-                
+
                 # Tax calculation (simplified)
                 if item.tax_rate > 0:
                     tax_amount = item.total * (item.tax_rate / 100)
                     tax_total += tax_amount
-                    
+
         quotation.subtotal = subtotal
         quotation.tax_total = tax_total
         quotation.discount = 0.0
-        
+
         from app.services.gst_service import GSTService
         total_before_round = subtotal + tax_total - quotation.discount
         rounded, diff = GSTService.round_off_amount(total_before_round)
-        
+
         quotation.grand_total = rounded
         quotation.round_off = diff
 
@@ -282,19 +283,19 @@ class QuotationService:
         """Dynamically attach GST breakdown for canonical UI rendering."""
         from app.services.gst_service import GSTService
         from app.models.company import Company
-        
+
         company = self._project_repo._session.query(Company).filter_by(id=quotation.company_id).first()
         customer = quotation.customer
-        
+
         c_gstin = company.gstin if company else None
         cust_gstin = getattr(customer, "gstin", None) if customer else None
-        
+
         is_inter = GSTService.is_inter_state_supply(c_gstin, cust_gstin)
-        
+
         cgst_total = 0.0
         sgst_total = 0.0
         igst_total = 0.0
-        
+
         for room in quotation.rooms:
             for item in room.line_items:
                 if getattr(item, "tax_rate", 0) > 0:
@@ -302,20 +303,22 @@ class QuotationService:
                     cgst_total += gst["cgst"]
                     sgst_total += gst["sgst"]
                     igst_total += gst["igst"]
-                    
+
         quotation.cgst_total = cgst_total
         quotation.sgst_total = sgst_total
         quotation.igst_total = igst_total
-        
+
         # Round off is already calculated in _recalculate_totals.
         # But if we want to ensure consistency here too, we can recalculate:
         from app.services.gst_service import GSTService
         taxable_amount = (quotation.subtotal or 0.0) - (quotation.discount or 0.0)
         total_before_round = taxable_amount + cgst_total + sgst_total + igst_total
         rounded, diff = GSTService.round_off_amount(total_before_round)
-        
+
         quotation.taxable_amount = taxable_amount
-        quotation.grand_total = rounded
+        # Note: Do not mutate quotation.grand_total here, as it is a mapped column
+        # and would trigger an UPDATE in SQLAlchemy autoflush.
+        # quotation.grand_total = rounded
         quotation.round_off = diff
 
     def _header_data(self, data: Dict[str, Any]) -> Dict[str, Any]:

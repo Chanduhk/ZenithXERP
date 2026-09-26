@@ -41,6 +41,9 @@ async def lifespan(app: FastAPI):
     
     zenith_app = ZenithXApplication()
     
+    # Log database path
+    logger.info(f"Database path: {config.paths.database_file.absolute()}")
+
     # Headless initialization
     zenith_app._initialize_database()
     zenith_app._wire_di_container()
@@ -87,9 +90,15 @@ app = FastAPI(
 def root_redirect():
     return RedirectResponse(url="/docs")
 
+@app.middleware("http")
+async def log_origin(request: Request, call_next):
+    if request.method == "OPTIONS" and request.url.path.endswith("/register"):
+        logger.info(f"OPTIONS Request Origin: {request.headers.get('origin')}")
+    return await call_next(request)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://tauri.localhost", "https://tauri.localhost"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

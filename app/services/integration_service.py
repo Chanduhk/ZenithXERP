@@ -76,17 +76,13 @@ class IntegrationService:
     def _init_fernet(self) -> Optional[Fernet]:
         """Initialize Fernet encryption from environment key."""
         try:
+            from app.config.app_config import AppConfig
             config = AppConfig.get_instance()
             key = getattr(config.settings, "ENCRYPTION_KEY", None)
             if key:
                 return Fernet(key.encode() if isinstance(key, str) else key)
-            # Auto-generate a key if none exists (first run)
-            new_key = Fernet.generate_key()
-            logger.warning(
-                "No ENCRYPTION_KEY found in environment. Generated a temporary key. "
-                "Set ENCRYPTION_KEY in .env for production."
-            )
-            return Fernet(new_key)
+            logger.error("No ENCRYPTION_KEY found in configuration. Integrations requiring encryption will fail.")
+            return None
         except Exception as e:
             logger.error("Failed to initialize encryption: %s", e)
             return None

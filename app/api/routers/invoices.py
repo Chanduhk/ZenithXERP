@@ -242,13 +242,11 @@ async def generate_invoice_pdf(
     """
     Generate an A4 PDF for an invoice using the canonical React template.
     """
-    from fastapi.responses import Response
-    from app.services.pdf_render_service import PDFRenderService
-    from app.config.app_config import AppConfig
+    from fastapi.responses import FileResponse
+    from app.services.pdf_service import PDFService
     
     invoice_service = container.resolve(InvoiceService)
-    pdf_render_service = container.resolve(PDFRenderService)
-    settings = AppConfig.get_instance().settings
+    pdf_service = container.resolve(PDFService)
     
     try:
         invoice = invoice_service.get_invoice(invoice_id)
@@ -257,23 +255,18 @@ async def generate_invoice_pdf(
     except EntityNotFoundError:
         raise HTTPException(status_code=404, detail="Invoice not found")
         
-    # Generate ONE-TIME render token
-    token = pdf_render_service.create_render_token("invoice", invoice_id, company_id)
-    
-    # Construct isolated print URL
-    frontend_url = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/print/invoice/{invoice_id}?render_token={token}"
-    
     try:
-        pdf_bytes = await pdf_render_service.generate_pdf(frontend_url)
-        return Response(
-            content=pdf_bytes,
+        from app.models.company import Company
+        company = invoice_service._repo._session.query(Company).filter_by(id=company_id).first()
+        pdf_path = pdf_service.generate_invoice_pdf(invoice, company)
+        return FileResponse(
+            path=pdf_path,
             media_type="application/pdf",
-            headers={
-                "Content-Disposition": f'attachment; filename="Invoice_{invoice.invoice_number}.pdf"'
-            }
+            filename=f"Invoice_{invoice.invoice_number}.pdf",
+            content_disposition_type="attachment"
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"PDF Generation failed: {e}")
 
 
 @router.post("/{invoice_id}/share-link")

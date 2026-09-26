@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional, List
 from datetime import date
 from enum import Enum
@@ -26,8 +26,7 @@ class InvoiceItemResponse(BaseModel):
     total: float
     sort_order: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class PaymentResponse(BaseModel):
     id: str
@@ -38,16 +37,14 @@ class PaymentResponse(BaseModel):
     remarks: Optional[str] = None
     notes: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class CustomerBrief(BaseModel):
     id: str
     name: str
     customer_code: Optional[str] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class InvoiceBase(BaseModel):
     id: str
@@ -90,16 +87,14 @@ class InvoiceBase(BaseModel):
 class InvoiceListResponse(InvoiceBase):
     customer: Optional[CustomerBrief] = None
     
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class InvoiceDetailResponse(InvoiceBase):
     customer: Optional[CustomerBrief] = None
     items: List[InvoiceItemResponse] = []
     payments: List[PaymentResponse] = []
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class InvoiceItemCreate(BaseModel):
     product_id: Optional[str] = None

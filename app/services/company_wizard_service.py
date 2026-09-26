@@ -1,5 +1,5 @@
 """
-Vinyas Smart ERP — Company Wizard Service
+ZenithX ERP — Company Wizard Service
 """
 
 import logging

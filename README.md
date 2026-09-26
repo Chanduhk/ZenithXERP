@@ -190,4 +190,4 @@ The desktop application stores the following locally:
 
 ## License
 
-Proprietary — © Vinyas Technologies. All rights reserved.
+Proprietary — © ZenithX ERP. All rights reserved.

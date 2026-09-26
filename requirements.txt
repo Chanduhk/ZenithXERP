@@ -1,5 +1,5 @@
 # ============================================================
-# Vinyas Smart ERP — Python Dependencies
+# ZenithX ERP — Python Dependencies
 # ============================================================
 # Install: pip install -r requirements.txt
 # ============================================================
@@ -34,3 +34,4 @@ email-validator==2.3.0
 fastapi==0.110.0
 uvicorn==0.27.1
 python-multipart==0.0.9
+aiosqlite==0.22.1

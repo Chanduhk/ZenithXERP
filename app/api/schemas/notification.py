@@ -4,7 +4,7 @@ ZenithX ERP — Notification API Schemas
 
 from typing import Optional, List
 from datetime import datetime
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from app.api.schemas.pagination import PaginatedResponse
 
 
@@ -22,9 +22,7 @@ class NotificationResponse(BaseModel):
     entity_id: Optional[str]
     created_at: datetime
     
-    class Config:
-        orm_mode = True
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class NotificationPaginatedResponse(PaginatedResponse):
