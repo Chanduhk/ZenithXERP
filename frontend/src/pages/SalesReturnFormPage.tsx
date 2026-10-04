@@ -46,7 +46,8 @@ export default function SalesReturnFormPage() {
   const loadCustomerInvoices = async (customerId: string) => {
     try {
       const data = await getInvoices({ customer_id: customerId });
-      setInvoices(data.items.filter((i: any) => i.status === 'posted' || i.status === 'paid'));
+      const validStatuses = ['pending', 'partially_paid', 'paid', 'overdue', 'sent', 'posted'];
+      setInvoices(data.items.filter((i: any) => validStatuses.includes(i.status)));
     } catch (error) {
       console.error(error);
       alert('Failed to load customer invoices');

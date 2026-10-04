@@ -17,6 +17,31 @@ def main():
         
     os.makedirs(dist_dir, exist_ok=True)
     
+    frontend_dir = root_dir / "frontend"
+    frontend_dist = frontend_dir / "dist"
+    
+    if not frontend_dist.exists():
+        print("frontend/dist not found. Running npm run build...")
+        build_result = subprocess.run(["npm", "run", "build"], cwd=frontend_dir, shell=True)
+        if build_result.returncode != 0:
+            print("Frontend build failed.")
+            sys.exit(1)
+            
+    if not frontend_dist.exists():
+        print("FATAL: frontend/dist still does not exist after build.")
+        sys.exit(1)
+    
+    # Install local playwright browsers
+    browsers_dir = root_dir / "playwright_browsers"
+    print(f"Installing Playwright Chromium to {browsers_dir}...")
+    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(browsers_dir)
+    install_cmd = [sys.executable, "-m", "playwright", "install", "chromium"]
+    install_result = subprocess.run(install_cmd)
+    
+    if install_result.returncode != 0:
+        print("Playwright Chromium installation failed.")
+        sys.exit(1)
+        
     cmd = [
         sys.executable, "-m", "PyInstaller",
         "--name", "backend",
@@ -31,6 +56,8 @@ def main():
         "--add-data", f"{root_dir / 'app' / 'database' / 'alembic.ini'}{os.pathsep}app/database",
         "--add-data", f"{root_dir / 'assets'}{os.pathsep}assets",
         "--add-data", f"{root_dir / 'resources'}{os.pathsep}resources",
+        "--add-data", f"{browsers_dir}{os.pathsep}playwright_browsers",
+        "--add-data", f"{frontend_dist}{os.pathsep}frontend/dist",
         
         # Include core web server stuff
         "--hidden-import", "uvicorn.logging",

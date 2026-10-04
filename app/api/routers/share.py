@@ -101,15 +101,17 @@ async def get_shared_document(
             )
         doc_number = getattr(document, "document_number", doc_id)
 
-    # 3. Generate PDF using PDFService
-    from app.services.pdf_service import PDFService
-    pdf_service = container.resolve(PDFService)
-
+    # 3. Generate PDF using PDFRenderService
     try:
-        if doc_type == "invoice":
-            pdf_path = pdf_service.generate_invoice_pdf(document, company)
-        else:
-            pdf_path = pdf_service.generate_quotation_pdf(document, company)
+        # Create one-time render token
+        render_token = pdf_render_service.create_render_token(doc_type, doc_id, company_id)
+        
+        # Build frontend URL for print layout
+        base_url = str(settings.FRONTEND_BASE_URL).rstrip("/")
+        frontend_url = f"{base_url}/print/{doc_type}/{doc_id}?render_token={render_token}"
+        
+        # Generate PDF via headless chromium
+        pdf_bytes = await pdf_render_service.generate_pdf(frontend_url)
     except Exception as e:
         logger.error(f"Share PDF generation failed for {doc_type}/{doc_id}: {e}")
         return JSONResponse(
@@ -118,11 +120,12 @@ async def get_shared_document(
         )
 
     # 4. Return PDF inline for browser viewing
-    from fastapi.responses import FileResponse
-    filename = f"{doc_type.title()}_{doc_number}.pdf"
-    return FileResponse(
-        path=pdf_path,
+    safe_number = str(doc_number).replace("/", "_")
+    filename = f"{doc_type.title()}_{safe_number}.pdf"
+    return Response(
+        content=pdf_bytes,
         media_type="application/pdf",
-        filename=filename,
-        content_disposition_type="inline"
+        headers={
+            "Content-Disposition": f'inline; filename="{filename}"'
+        }
     )

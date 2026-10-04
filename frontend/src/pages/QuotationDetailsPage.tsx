@@ -63,17 +63,27 @@ export default function QuotationDetailsPage() {
     try {
       setIsExporting(true);
       const blob = await getPdfBlob(id as string);
-      const url = URL.createObjectURL(blob);
+      const blobUrl = URL.createObjectURL(blob);
+      
       const iframe = document.createElement('iframe');
       iframe.style.display = 'none';
-      iframe.src = url;
-      document.body.appendChild(iframe);
+      iframe.src = blobUrl;
+      
       iframe.onload = () => {
-        iframe.contentWindow?.print();
+        setTimeout(() => {
+          iframe.contentWindow?.print();
+          // Cleanup after print dialog opens
+          setTimeout(() => {
+            document.body.removeChild(iframe);
+            URL.revokeObjectURL(blobUrl);
+          }, 60000); // 1 minute to ensure printing isn't interrupted
+        }, 200);
       };
+      
+      document.body.appendChild(iframe);
     } catch (err) {
-      console.error(err);
-      alert('Failed to print PDF');
+      console.error('Print failed:', err);
+      alert('Failed to print document.');
     } finally {
       setIsExporting(false);
     }
@@ -81,7 +91,6 @@ export default function QuotationDetailsPage() {
 
   const handleShare = async () => {
     alert('Coming Soon');
-    return;
   };
 
   if (isLoading) return <div className="p-8 text-center text-gray-500 dark:text-gray-400 dark:text-gray-500">Loading quotation...</div>;

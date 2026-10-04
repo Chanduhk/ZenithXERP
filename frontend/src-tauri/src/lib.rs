@@ -17,7 +17,23 @@ pub fn run() {
                 )?;
             }
 
-            let mut child = if cfg!(debug_assertions) {
+            let port = std::env::var("ZENITHX_BACKEND_PORT").unwrap_or_else(|_| "8000".to_string());
+            let health_url = format!("http://127.0.0.1:{}/api/v1/health", port);
+            
+            // Step 1: Check if ZenithX is already running on this port
+            let client = reqwest::blocking::Client::builder().timeout(Duration::from_millis(500)).build().unwrap_or_default();
+            let mut is_already_running = false;
+            
+            if let Ok(res) = client.get(&health_url).send() {
+                if res.status().is_success() {
+                    println!("Detected existing ZenithX ERP backend on port {}. Reusing it.", port);
+                    is_already_running = true;
+                }
+            }
+
+            let mut child = if is_already_running {
+                None
+            } else if cfg!(debug_assertions) {
                 // Dynamically locate the virtual environment from the frontend context
                 let current_dir = std::env::current_dir()?;
                 let mut python_path = None;
@@ -46,39 +62,43 @@ pub fn run() {
                 let python_path = python_path.ok_or("Could not find .venv/Scripts/python.exe. Make sure the virtual environment exists at the project root.")?;
                 let root_dir = root_dir.unwrap();
 
-                println!("Starting FastAPI using Python at {:?}", python_path);
+                println!("Starting FastAPI using Python at {:?} on port {}", python_path, port);
 
-                Command::new(python_path)
-                    .args(["-m", "uvicorn", "app.api.main:app", "--port", "8000"])
+                Some(Command::new(python_path)
+                    .args(["-m", "uvicorn", "app.api.main:app", "--port", &port])
                     .current_dir(root_dir)
                     .spawn()
-                    .map_err(|e| format!("Failed to spawn FastAPI backend process: {}", e))?
+                    .map_err(|e| format!("Failed to spawn FastAPI backend process: {}", e))?)
             } else {
                 let resource_path = app.path().resource_dir().map_err(|e| format!("Failed to get resource dir: {}", e))?.join("bin").join("backend.exe");
-                println!("Starting FastAPI using bundled executable at {:?}", resource_path);
-                Command::new(resource_path)
+                println!("Starting FastAPI using bundled executable at {:?} on port {}", resource_path, port);
+                Some(Command::new(resource_path)
+                    .args(["--port", &port])
                     .spawn()
-                    .map_err(|e| format!("Failed to spawn bundled FastAPI backend process: {}", e))?
+                    .map_err(|e| format!("Failed to spawn bundled FastAPI backend process: {}", e))?)
             };
 
             // Readiness check loop
             let client = reqwest::blocking::Client::new();
             let mut ready = false;
-            println!("Waiting for FastAPI backend readiness...");
+            let check_health_url = format!("http://127.0.0.1:{}/api/v1/health", port);
+            println!("Waiting for FastAPI backend readiness on {}...", check_health_url);
             for i in 0..600 {
                 // Check if the backend process exited prematurely
-                match child.try_wait() {
-                    Ok(Some(status)) => {
-                        println!("FastAPI backend process exited unexpectedly with status: {}", status);
-                        return Err(format!("FastAPI backend process exited unexpectedly during startup: {}", status).into());
+                if let Some(ref mut c) = child {
+                    match c.try_wait() {
+                        Ok(Some(status)) => {
+                            println!("FastAPI backend process exited unexpectedly with status: {}", status);
+                            return Err(format!("FastAPI backend process exited unexpectedly during startup: {}", status).into());
+                        }
+                        Err(e) => {
+                            println!("Error attempting to wait for FastAPI backend: {}", e);
+                        }
+                        _ => {}
                     }
-                    Err(e) => {
-                        println!("Error attempting to wait for FastAPI backend: {}", e);
-                    }
-                    _ => {}
                 }
 
-                if let Ok(res) = client.get("http://127.0.0.1:8000/api/v1/health").send() {
+                if let Ok(res) = client.get(&check_health_url).send() {
                     if res.status().is_success() {
                         ready = true;
                         println!("FastAPI backend became ready after {} ms", i * 200);
@@ -90,14 +110,16 @@ pub fn run() {
 
             if !ready {
                 println!("FastAPI failed to become ready within 120 seconds. Cleaning up process...");
-                let _ = child.kill();
-                let _ = child.wait();
+                if let Some(mut c) = child {
+                    let _ = c.kill();
+                    let _ = c.wait();
+                }
                 return Err("FastAPI backend failed to become ready within 120 seconds. Check terminal for backend errors.".into());
             }
 
             println!("FastAPI backend is ready!");
             // Store the child process handle in Tauri's managed state
-            app.manage(BackendProcess(Mutex::new(Some(child))));
+            app.manage(BackendProcess(Mutex::new(child)));
             Ok(())
         })
         .build(tauri::generate_context!())

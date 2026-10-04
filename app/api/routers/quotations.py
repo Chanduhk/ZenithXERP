@@ -217,13 +217,15 @@ async def generate_quotation_pdf(
     container: Annotated[DIContainer, Depends(get_container)]
 ):
     """
-    Generate an A4 PDF for a quotation using the canonical React template.
+    Generate an A4 PDF for a quotation using the canonical React template via Playwright.
     """
-    from fastapi.responses import FileResponse
-    from app.services.pdf_service import PDFService
+    from fastapi.responses import Response
+    from app.services.pdf_render_service import PDFRenderService
+    from app.config.app_config import AppConfig
     
     quotation_service = container.resolve(QuotationService)
-    pdf_service = container.resolve(PDFService)
+    pdf_render_service = container.resolve(PDFRenderService)
+    settings = AppConfig.get_instance().settings
     
     try:
         quotation = quotation_service.get_quotation_details(quotation_id)
@@ -233,19 +235,36 @@ async def generate_quotation_pdf(
         raise HTTPException(status_code=404, detail="Quotation not found")
         
     try:
-        from app.models.company import Company
-        # company should be fetched from session or repo
-        company = quotation_service._repo._session.query(Company).filter_by(id=company_id).first()
-        pdf_path = pdf_service.generate_quotation_pdf(quotation, company)
-        return FileResponse(
-            path=pdf_path,
+        # 1. Create one-time render token
+        token = pdf_render_service.create_render_token("quotation", quotation_id, company_id)
+        
+        # 2. Build frontend URL for print layout
+        import sys, os
+        if getattr(sys, 'frozen', False):
+            backend_port = os.getenv("ZENITHX_BACKEND_PORT", "8000")
+            base_url = f"http://localhost:{backend_port}"
+        else:
+            base_url = str(settings.FRONTEND_BASE_URL).rstrip("/")
+            
+        frontend_url = f"{base_url}/print/quotation/{quotation_id}?render_token={token}"
+        
+        # 3. Generate PDF via headless chromium
+        pdf_bytes = await pdf_render_service.generate_pdf(frontend_url)
+        
+        # 4. Return as downloadable file
+        safe_number = quotation.document_number.replace("/", "_") if quotation.document_number else quotation_id
+        return Response(
+            content=pdf_bytes,
             media_type="application/pdf",
-            filename=f"Quotation_{quotation.document_number}.pdf",
-            content_disposition_type="attachment"
+            headers={
+                "Content-Disposition": f'attachment; filename="Quotation_{safe_number}.pdf"'
+            }
         )
     except Exception as e:
         import traceback
+        import logging
         traceback.print_exc()
+        logging.getLogger(__name__).error(f"PDF Generation failed: {e}")
         raise HTTPException(status_code=500, detail=f"PDF Generation failed: {e}")
 
 
@@ -278,8 +297,10 @@ def create_quotation_share_link(
 
     # Use the backend URL for the share link (API serves the PDF)
     base_url = str(settings.FRONTEND_BASE_URL).rstrip("/")
-    # Derive API base from the backend (port 8000 by default)
-    api_base = base_url.replace(":5173", ":8000").replace(":5174", ":8000").replace(":5175", ":8000")
+    # Derive API base from the backend (port configurable, 8000 by default)
+    import os
+    backend_port = os.getenv("ZENITHX_BACKEND_PORT", "8000")
+    api_base = base_url.replace(":5173", f":{backend_port}").replace(":5174", f":{backend_port}").replace(":5175", f":{backend_port}")
     share_url = f"{api_base}/api/v1/share/{share_token}"
 
     expires_at = datetime.now(timezone.utc) + timedelta(days=pdf_render_service.SHARE_TOKEN_EXPIRY_DAYS)

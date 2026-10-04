@@ -80,6 +80,15 @@ class PDFRenderService:
         """
         logger.info(f"Generating PDF via Playwright for URL: {frontend_url}")
         
+        import os
+        import sys
+        if getattr(sys, 'frozen', False):
+            bundled_browser_path = os.path.join(sys._MEIPASS, 'playwright_browsers')
+            os.environ["PLAYWRIGHT_BROWSERS_PATH"] = bundled_browser_path
+            logger.info(f"Running in frozen mode, setting PLAYWRIGHT_BROWSERS_PATH to {bundled_browser_path}")
+        else:
+            logger.info("Running in development mode, using default PLAYWRIGHT_BROWSERS_PATH")
+            
         async with async_playwright() as p:
             browser = await p.chromium.launch(
                 headless=True,
@@ -94,9 +103,12 @@ class PDFRenderService:
                 # Navigate to the isolated print route
                 await page.goto(frontend_url, wait_until="networkidle", timeout=30000)
                 
-                # Wait for the canonical React template to signal readiness
-                # This ensures fonts, images, logos, and data are completely rendered.
-                await page.wait_for_selector("#pdf-render-ready", state="attached", timeout=15000)
+                try:
+                    await page.wait_for_selector("#pdf-render-ready", state="attached", timeout=15000)
+                except Exception as e:
+                    content = await page.content()
+                    logger.error(f"Playwright timeout waiting for #pdf-render-ready. Page content: {content}")
+                    raise PlaywrightError(f"Timeout waiting for #pdf-render-ready. Page content: {content}")
                 
                 # Small buffer to ensure browser paint is 100% complete
                 await page.wait_for_timeout(500)

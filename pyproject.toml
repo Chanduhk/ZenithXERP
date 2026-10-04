@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zenithx-erp"
-version = "1.0.0"
+version = "0.1.0"
 description = "Commercial-grade ERP desktop application for Indian SMEs"
 readme = "README.md"
 license = {text = "Proprietary"}
@@ -35,11 +35,19 @@ dependencies = [
     "qrcode>=8.0",
     "pillow>=11.0.0",
     "openpyxl>=3.1.5",
+    "playwright>=1.42.0",
+    "cryptography>=42.0.0",
+    "requests>=2.30.0",
+    "aiosqlite>=0.20.0",
+    "packaging>=24.0",
+    "email-validator>=2.0.0",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest==8.3.4",
+    "pytest-asyncio>=0.21.0",
+    "httpx>=0.25.0",
     "mypy>=1.0",
     "ruff>=0.5.0",
 ]

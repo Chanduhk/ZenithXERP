@@ -362,4 +362,18 @@ class QuotationService:
         from app.models.company import Company
         company = self._project_repo._session.query(Company).filter_by(id=company_id).first()
         prefix = company.quotation_prefix if company and company.quotation_prefix else "QTN"
-        return f"{prefix}/{date.today().year}/{len(self._repo.get_quotations(company_id)) + 1:04d}"
+        
+        quotations = self._repo.get_quotations(company_id)
+        max_seq = 0
+        for q in quotations:
+            if q.document_number.startswith(f"{prefix}/"):
+                parts = q.document_number.split('/')
+                if len(parts) >= 3:
+                    try:
+                        seq = int(parts[-1])
+                        if seq > max_seq:
+                            max_seq = seq
+                    except ValueError:
+                        pass
+                        
+        return f"{prefix}/{date.today().year}/{max_seq + 1:04d}"

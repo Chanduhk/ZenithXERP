@@ -506,3 +506,61 @@ def test_get_payment_history_unauthorized(test_client, unauth_headers, setup_api
     invoice = setup_api_user["invoice1"]
     response = test_client.get(f"/api/v1/invoices/{invoice.id}/payments", headers=unauth_headers)
     assert response.status_code == 403
+
+def test_reproduce_invoice_creation(test_client, setup_api_user, auth_headers):
+    creds = setup_api_user
+    
+    data1 = {
+        "customer_id": creds["customer"].id,
+        "invoice_type": "tax_invoice",
+        "invoice_date": str(date.today()),
+        "due_date": str(date.today()),
+        "project_id": None,
+        "quotation_id": None,
+        "billing_stage_id": None,
+        "original_invoice_id": None,
+        "place_of_supply": None,
+        "salesperson": None,
+        "terms_and_conditions": None,
+        "notes": None,
+        "reference_number": None,
+        "eway_bill_number": None,
+        "eway_bill_date": None,
+        "items": [
+            {
+                "description": "Test Item 1",
+                "quantity": 1.0,
+                "unit": "Nos",
+                "rate": 100.0,
+                "tax_rate": 18.0
+            }
+        ],
+        "amount_paid": 50.0,
+        "payment_method": "bank_transfer"
+    }
+
+    # First creation should succeed
+    response = test_client.post(
+        "/api/v1/invoices",
+        headers=auth_headers,
+        json=data1
+    )
+    print("Response 1:", response.status_code, response.json())
+    inv_id = response.json()["id"]
+
+    # Delete the first invoice
+    del_resp = test_client.delete(
+        f"/api/v1/invoices/{inv_id}",
+        headers=auth_headers
+    )
+    print("Delete response:", del_resp.status_code)
+
+    # Second creation might fail with IntegrityError if get_next_sequence is bugged
+    response2 = test_client.post(
+        "/api/v1/invoices",
+        headers=auth_headers,
+        json=data1
+    )
+    print("Response 2:", response2.status_code, response2.json())
+
+    assert response2.status_code == 201

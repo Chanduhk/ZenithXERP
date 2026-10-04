@@ -136,3 +136,19 @@ app.include_router(communications.router, prefix="/api/v1/communications")
 app.include_router(notifications.router, prefix="/api/v1/notifications")
 app.include_router(backups.router, prefix="/api/v1/backups")
 app.include_router(share.router, prefix="/api/v1/share")
+
+import sys
+import os
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+
+if getattr(sys, 'frozen', False):
+    frontend_dist_path = os.path.join(sys._MEIPASS, "frontend", "dist")
+    if os.path.exists(frontend_dist_path):
+        assets_path = os.path.join(frontend_dist_path, "assets")
+        if os.path.exists(assets_path):
+            app.mount("/assets", StaticFiles(directory=assets_path), name="assets")
+        
+        @app.get("/print/{catchall:path}", include_in_schema=False)
+        async def serve_spa(catchall: str):
+            return FileResponse(os.path.join(frontend_dist_path, "index.html"))

@@ -29,17 +29,27 @@ export default function InvoiceDetailsPage() {
     try {
       setIsExporting(true);
       const blob = await getPdfBlob(id as string);
-      const url = URL.createObjectURL(blob);
+      const blobUrl = URL.createObjectURL(blob);
+      
       const iframe = document.createElement('iframe');
       iframe.style.display = 'none';
-      iframe.src = url;
-      document.body.appendChild(iframe);
+      iframe.src = blobUrl;
+      
       iframe.onload = () => {
-        iframe.contentWindow?.print();
+        setTimeout(() => {
+          iframe.contentWindow?.print();
+          // Cleanup after print dialog opens
+          setTimeout(() => {
+            document.body.removeChild(iframe);
+            URL.revokeObjectURL(blobUrl);
+          }, 60000); // 1 minute to ensure printing isn't interrupted
+        }, 200);
       };
+      
+      document.body.appendChild(iframe);
     } catch (err) {
-      console.error(err);
-      alert('Failed to print PDF');
+      console.error('Print failed:', err);
+      alert('Failed to print document.');
     } finally {
       setIsExporting(false);
     }
@@ -47,7 +57,6 @@ export default function InvoiceDetailsPage() {
 
   const handleShare = async () => {
     alert('Coming Soon');
-    return;
   };
 
   const { data: invoice, isLoading, error } = useQuery({
@@ -58,7 +67,6 @@ export default function InvoiceDetailsPage() {
 
   if (isLoading) return <div className="p-8 text-center text-slate-500 dark:text-slate-400">Loading invoice...</div>;
   if (error || !invoice) return <div className="p-8 text-center text-red-500">Failed to load invoice.</div>;
-
   const getStatusBadge = (status: InvoiceStatus) => {
     switch (status) {
       case InvoiceStatus.DRAFT: return <span className="bg-slate-100 text-slate-800 dark:text-slate-200 px-3 py-1 rounded-full text-sm font-semibold">DRAFT</span>;

@@ -380,7 +380,6 @@ class InvoiceService:
         method_value = str(data.get("payment_method") or PaymentMethod.BANK_TRANSFER.value)
         method = self._coerce_payment_method(method_value)
         payment = Payment(
-            id="preview_payment_0",
             company_id=invoice.company_id,
             payment_date=data.get("payment_date") or date.today(),
             amount=amount,

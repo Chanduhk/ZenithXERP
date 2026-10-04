@@ -16,7 +16,7 @@ from typing import Optional, List
 from datetime import date, datetime
 from sqlalchemy import (
     String, Float, Integer, Boolean, Date, DateTime, Text,
-    ForeignKey, Enum as SQLEnum
+    ForeignKey, Enum as SQLEnum, UniqueConstraint
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 import enum
@@ -74,6 +74,9 @@ class Invoice(BaseEntity):
     """GST-compliant invoice document."""
 
     __tablename__ = "invoices"
+    __table_args__ = (
+        UniqueConstraint('company_id', 'invoice_number', name='uix_company_invoice_number'),
+    )
 
     company_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("companies.id"), nullable=False, index=True
@@ -81,7 +84,7 @@ class Invoice(BaseEntity):
 
     # ── Document Identity ───────────────────────────────────────────
     invoice_number: Mapped[str] = mapped_column(
-        String(50), nullable=False, unique=True, index=True
+        String(50), nullable=False, index=True
     )
     invoice_type: Mapped[InvoiceType] = mapped_column(
         SQLEnum(InvoiceType), default=InvoiceType.TAX_INVOICE, nullable=False, index=True
