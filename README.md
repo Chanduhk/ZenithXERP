@@ -176,7 +176,7 @@ This single command orchestrates:
 
 ## End-User Installation
 
-End users install ZenithX ERP simply by executing the generated `ZenithX ERP_0.1.0_x64_en-US.msi` or `ZenithX ERP_0.1.0_x64-setup.exe` package. 
+End users install ZenithX ERP simply by executing the generated `ZenithX ERP_1.0.1_x64_en-US.msi` or `ZenithX ERP_1.0.1_x64-setup.exe` package. 
 
 The installer extracts the pre-compiled backend, the bundled Chromium environment, and the application shell directly to `C:\Program Files\ZenithX ERP`. **No additional dependencies or internet access are required for the application to function.**
 
