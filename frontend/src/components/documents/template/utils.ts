@@ -13,10 +13,22 @@ export function formatCurrency(amount: number | undefined | null): string {
 }
 
 /**
+ * Format number with Indian numbering grouping (no currency symbol)
+ */
+export function formatNumber(amount: number | undefined | null): string {
+  if (amount === undefined || amount === null || isNaN(Number(amount))) return '0.00';
+  
+  return new Intl.NumberFormat('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(Number(amount));
+}
+
+/**
  * Convert number to words (Indian Rupee system)
  */
 export function numberToWords(num: number): string {
-  if (num === 0) return 'Zero Rupees Only';
+  if (!num || isNaN(num) || num === 0) return 'Indian Rupee Zero Only';
   
   const a = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ', 'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
   const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
@@ -30,16 +42,17 @@ export function numberToWords(num: number): string {
     return inWords(Math.floor(n / 10000000)) + 'Crore ' + (n % 10000000 !== 0 ? inWords(n % 10000000) : '');
   };
 
-  const wholeNumber = Math.floor(num);
-  const decimalPart = Math.round((num - wholeNumber) * 100);
+  const wholeNumber = Math.floor(Math.abs(num));
+  const decimalPart = Math.round((Math.abs(num) - wholeNumber) * 100);
   
-  let words = inWords(wholeNumber) + 'Rupees';
+  let words = inWords(wholeNumber).trim();
+  let result = `Indian Rupee ${words}`;
   
   if (decimalPart > 0) {
-    words += ' and ' + inWords(decimalPart) + 'Paise';
+    result += ' and ' + inWords(decimalPart).trim() + ' Paise';
   }
   
-  return words.trim() + ' Only';
+  return result + ' Only';
 }
 
 /**

@@ -35,7 +35,7 @@ export function DocumentHeader({ data }: DocumentHeaderProps) {
     } else {
       setLogoUrl(null);
     }
-    
+
     return () => {
       if (currentUrl) {
         URL.revokeObjectURL(currentUrl);
@@ -43,49 +43,68 @@ export function DocumentHeader({ data }: DocumentHeaderProps) {
     };
   }, [company?.id, company?.logo_path, company?.logo_url]);
 
+  const docTitle = data.documentTitle || (data.type === 'invoice' ? 'TAX INVOICE' : 'QUOTE');
+
   return (
-    <div className="flex justify-between items-start pb-4 border-b-2 border-gray-800">
-      {/* LEFT: Logo */}
-      <div className="w-1/2 flex flex-col justify-center">
-        {logoUrl ? (
-          <img 
-            src={logoUrl} 
-            alt={`${company?.name || 'Company'} Logo`} 
-            className="max-h-20 object-contain object-left" 
-            onError={(e) => {
-              // Fallback if image fails to load
-              (e.target as HTMLImageElement).style.display = 'none';
-              const fallback = document.getElementById('logo-text-fallback');
-              if (fallback) fallback.style.display = 'block';
-            }}
-          />
-        ) : null}
-        
-        {/* Fallback displayed if no logo provided OR if image fails to load */}
-        <div 
-          id="logo-text-fallback" 
-          className="text-2xl font-bold text-gray-800 tracking-tight"
-          style={{ display: logoUrl ? 'none' : 'block' }}
-        >
+    <div className="flex justify-between items-start pb-4">
+      {/* LEFT: Company Contact Details */}
+      <div className="flex flex-col text-xs text-gray-700 leading-snug max-w-[50%]">
+        <div className="font-bold text-gray-900 text-sm mb-0.5">
           {company?.name || 'Company Name'}
         </div>
+        {company?.address_line1 && <div>{company.address_line1}</div>}
+        {company?.address_line2 && <div>{company.address_line2}</div>}
+        {(company as any)?.address && !company?.address_line1 && (
+          <div className="whitespace-pre-line">{(company as any).address}</div>
+        )}
+        {(company?.city || company?.state || company?.pincode) && (
+          <div>
+            {[company.city, company.state, company.pincode].filter(Boolean).join(', ')}
+          </div>
+        )}
+        {company?.country && <div>{company.country}</div>}
+        {(company?.gstin || (company as any)?.tax_id) && (
+          <div className="font-semibold text-gray-800 mt-0.5">
+            GSTIN {company?.gstin || (company as any)?.tax_id}
+          </div>
+        )}
+        {company?.phone && <div>{company.phone}</div>}
+        {company?.email && <div>{company.email}</div>}
+        {company?.website && <div>{company.website}</div>}
       </div>
 
-      {/* RIGHT: Company Name and Tagline */}
-      <div className="w-1/2 text-right flex flex-col justify-center items-end">
-        <h1 className="text-2xl font-bold text-gray-900 uppercase tracking-wide">
-          {company?.name || 'Company Name'}
-        </h1>
+      {/* RIGHT: Logo, Company Name, Tagline, Dynamic Document Title */}
+      <div className="text-right flex flex-col items-end pt-0 max-w-[50%]">
+        {logoUrl && (
+          <div className="mb-1.5 flex justify-end">
+            <img
+              src={logoUrl}
+              alt={`${company?.name || 'Company'} Logo`}
+              className="max-h-16 max-w-[150px] object-contain object-right"
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = 'none';
+              }}
+            />
+          </div>
+        )}
+
+        {company?.name && (
+          <div className="font-extrabold text-gray-900 text-md tracking-wide uppercase leading-tight">
+            {company.name.toUpperCase()}
+          </div>
+        )}
+
         {company?.tagline && (
-          <p className="text-xs text-gray-500 font-medium tracking-wide mt-0.5">
+          <div className="text-[11px] text-gray-500 italic mt-0.5 leading-tight">
             {company.tagline}
-          </p>
+          </div>
         )}
-        {/* Optional legal name if different from company name */}
-        {company?.legal_name && company.legal_name !== company.name && (
-          <p className="text-sm text-gray-500">{company.legal_name}</p>
-        )}
+
+        <h1 className="text-1.5xl font-bold text-gray-900 uppercase tracking-tight mt-1.5">
+          {docTitle}
+        </h1>
       </div>
     </div>
   );
 }
+

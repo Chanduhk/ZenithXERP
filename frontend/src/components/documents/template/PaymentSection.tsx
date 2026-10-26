@@ -20,51 +20,44 @@ export function PaymentSection({ data }: PaymentSectionProps) {
   const hasOutstandingBalance = balanceDue > 0;
 
   return (
-    <div className="mb-6 p-4 border border-gray-200 rounded-sm bg-gray-50 flex justify-between items-center">
-      <div>
-        <div className="text-sm font-semibold text-gray-800 mb-1">Payment Status:</div>
-        <div className="text-sm">
-          <span className={`inline-block px-2 py-1 rounded text-xs font-bold uppercase ${
-            hasOutstandingBalance ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'
-          }`}>
-            {amountPaid === 0 
-              ? 'Unpaid' 
-              : hasOutstandingBalance 
-                ? 'Partially Paid' 
-                : 'Paid'}
-          </span>
-        </div>
+    <div className="mb-3 p-2 border border-gray-300 rounded text-xs text-gray-800 bg-gray-50/50">
+      <div className="flex items-center justify-between mb-1.5 pb-1 border-b border-gray-200">
+        <div className="font-bold text-gray-900">Payment Details</div>
+        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+          amountPaid === 0 
+            ? 'bg-gray-200 text-gray-700' 
+            : hasOutstandingBalance 
+              ? 'bg-amber-100 text-amber-800' 
+              : 'bg-green-100 text-green-800'
+        }`}>
+          {amountPaid === 0 
+            ? 'Unpaid' 
+            : hasOutstandingBalance 
+              ? 'Partially Paid' 
+              : 'Paid'}
+        </span>
       </div>
-      
-      <div className="flex gap-8 text-right">
-        {amountPaid > 0 && data.paymentMethod && (
-          <div className="flex flex-col">
-            <span className="text-xs font-bold text-gray-500 uppercase">Method</span>
-            <span className="text-base font-medium text-gray-900 mt-1 capitalize">
-              {data.paymentMethod.replace('_', ' ')}
-            </span>
-          </div>
-        )}
-        
-        {amountPaid > 0 && data.paymentReferenceNumber && (
-          <div className="flex flex-col">
-            <span className="text-xs font-bold text-gray-500 uppercase">Ref #</span>
-            <span className="text-base font-medium text-gray-900 mt-1">
-              {data.paymentReferenceNumber}
-            </span>
-          </div>
-        )}
 
-        <div className="flex flex-col">
-          <span className="text-xs font-bold text-gray-500 uppercase">Amount Paid</span>
-          <span className="text-base font-medium text-gray-900 mt-1">
-            {formatCurrency(amountPaid)}
-          </span>
+      <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
+        {amountPaid > 0 && data.paymentMethod && (
+          <div>
+            <span className="text-gray-500 font-medium mr-1">Method:</span>
+            <span className="font-semibold capitalize">{data.paymentMethod.replace('_', ' ')}</span>
+          </div>
+        )}
+        {amountPaid > 0 && data.paymentReferenceNumber && (
+          <div>
+            <span className="text-gray-500 font-medium mr-1">Ref #:</span>
+            <span className="font-semibold">{data.paymentReferenceNumber}</span>
+          </div>
+        )}
+        <div>
+          <span className="text-gray-500 font-medium mr-1">Paid:</span>
+          <span className="font-semibold text-gray-900">{formatCurrency(amountPaid)}</span>
         </div>
-        
-        <div className="flex flex-col">
-          <span className="text-xs font-bold text-gray-500 uppercase">Balance Due</span>
-          <span className={`text-base font-bold mt-1 ${hasOutstandingBalance ? 'text-red-600' : 'text-green-600'}`}>
+        <div>
+          <span className="text-gray-500 font-medium mr-1">Balance:</span>
+          <span className={`font-bold ${hasOutstandingBalance ? 'text-red-600' : 'text-green-700'}`}>
             {formatCurrency(balanceDue)}
           </span>
         </div>
@@ -72,3 +65,4 @@ export function PaymentSection({ data }: PaymentSectionProps) {
     </div>
   );
 }
+

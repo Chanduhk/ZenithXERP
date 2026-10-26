@@ -31,11 +31,15 @@ export interface DocumentItem {
   rate: number;
   discount_amount?: number;
   tax_rate?: number;
+  cgst_rate?: number;
   cgst_amount?: number;
+  sgst_rate?: number;
   sgst_amount?: number;
+  igst_rate?: number;
   igst_amount?: number;
   total: number;
   hsn_code?: string | null;
+  hsn_sac?: string | null;
 }
 
 export interface CompanyInfo {
@@ -47,6 +51,7 @@ export interface CompanyInfo {
   address_line2?: string | null;
   city?: string | null;
   state?: string | null;
+  country?: string | null;
   pincode?: string | null;
   phone?: string | null;
   email?: string | null;
@@ -58,6 +63,7 @@ export interface CompanyInfo {
   bank_name?: string | null;
   bank_branch?: string | null;
   account_number?: string | null;
+  account_type?: string | null;
   ifsc_code?: string | null;
   upi_id?: string | null;
   quotation_terms_and_conditions?: string | null;
@@ -66,10 +72,13 @@ export interface CompanyInfo {
 
 export interface DocumentData {
   type: 'invoice' | 'quotation';
+  documentTitle?: string;
   documentNumber: string;
   documentDate: string | undefined;
   validUntilOrDueDate: string | undefined;
   status: string;
+  placeOfSupply?: string | null;
+  isInterState?: boolean;
   
   // Company details
   company?: CompanyInfo;
@@ -107,3 +116,4 @@ export interface DocumentData {
   // Raw object backup (for edge cases)
   raw: any;
 }
+

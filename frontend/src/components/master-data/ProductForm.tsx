@@ -15,13 +15,11 @@ export function ProductForm({ initialData, onSubmit, onCancel, isLoading }: Prod
   const [formData, setFormData] = useState<Partial<Product>>({
     name: '',
     sku: '',
-    barcode: '',
     brand: '',
     manufacturer: '',
     manufacturer_part_number: '',
     location: '',
     rack_shelf_number: '',
-    image_path: '',
     hsn_code: '',
     description: '',
     category: '',
@@ -116,11 +114,6 @@ export function ProductForm({ initialData, onSubmit, onCancel, isLoading }: Prod
         <div className="space-y-1">
           <Label htmlFor="sku">SKU</Label>
           <Input id="sku" name="sku" value={formData.sku || ''} onChange={handleChange} />
-        </div>
-
-        <div className="space-y-1">
-          <Label htmlFor="barcode">Barcode</Label>
-          <Input id="barcode" name="barcode" value={formData.barcode || ''} onChange={handleChange} />
         </div>
         
         <div className="space-y-1">

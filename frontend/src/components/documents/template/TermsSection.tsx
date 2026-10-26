@@ -7,76 +7,75 @@ interface TermsSectionProps {
 }
 
 export function TermsSection({ terms, notes, company }: TermsSectionProps) {
-  const hasBankDetails = company && (company.bank_name || company.bank_branch || company.account_number || company.ifsc_code || company.upi_id);
-  const hasTermsOrNotes = !!(terms || notes);
-
-  if (!hasBankDetails && !hasTermsOrNotes) return null;
+  const hasBankDetails = Boolean(company && (company.bank_name || company.account_number || company.ifsc_code));
 
   return (
-    <div className="mb-6 pt-2 flex flex-col sm:flex-row gap-6 print:flex-row print:break-inside-avoid">
-      {/* Left side: Bank Details */}
-      {hasBankDetails ? (
-        <div className="flex-1 border border-gray-200 rounded-md p-3">
-          <h4 className="text-sm font-bold text-gray-800 mb-2">Bank Details</h4>
-          <div className="text-sm text-gray-700 space-y-1">
-            {company.bank_name && (
-              <div className="flex gap-2">
-                <span className="w-24 flex-shrink-0 text-gray-500 font-medium">Bank Name:</span>
-                <span className="font-medium break-words">{company.bank_name}</span>
-              </div>
-            )}
-            {company.account_number && (
-              <div className="flex gap-2">
-                <span className="w-24 flex-shrink-0 text-gray-500 font-medium">Account No:</span>
-                <span className="font-medium break-words">{company.account_number}</span>
-              </div>
-            )}
-            {company.ifsc_code && (
-              <div className="flex gap-2">
-                <span className="w-24 flex-shrink-0 text-gray-500 font-medium">IFSC:</span>
-                <span className="font-medium break-words">{company.ifsc_code}</span>
-              </div>
-            )}
-            {company.bank_branch && (
-              <div className="flex gap-2">
-                <span className="w-24 flex-shrink-0 text-gray-500 font-medium">Branch:</span>
-                <span className="font-medium break-words">{company.bank_branch}</span>
-              </div>
-            )}
-            {company.upi_id && (
-              <div className="flex gap-2">
-                <span className="w-24 flex-shrink-0 text-gray-500 font-medium">UPI ID:</span>
-                <span className="font-medium break-words">{company.upi_id}</span>
-              </div>
-            )}
-          </div>
+    <div className="space-y-3 text-xs text-gray-800">
+      {/* Notes */}
+      {notes && (
+        <div>
+          <div className="font-bold text-gray-900 mb-0.5">Notes</div>
+          <div className="text-gray-700 whitespace-pre-wrap leading-tight">{notes}</div>
         </div>
-      ) : (
-        <div className="flex-1 hidden sm:block print:block"></div>
       )}
 
-      {/* Right side: Terms & Conditions */}
-      {hasTermsOrNotes && (
-        <div className="flex-1">
-          {notes && (
-            <div className="mb-4">
-              <h4 className="text-sm font-bold text-gray-800 mb-1">Notes:</h4>
-              <div className="text-sm text-gray-700 whitespace-pre-wrap">
-                {notes}
-              </div>
+      {/* Account Details */}
+      {hasBankDetails && (
+        <div className="space-y-0.5 text-[11px] leading-tight">
+          <div className="font-bold text-gray-900 text-xs mb-1">Account Details:</div>
+          {company?.bank_name && (
+            <div className="flex">
+              <span className="font-semibold text-gray-700 w-24">BANK :</span>
+              <span className="font-semibold text-gray-900">{company.bank_name.toUpperCase()}</span>
             </div>
           )}
-          
-          {terms && (
-            <div>
-              <h4 className="text-sm font-bold text-gray-800 mb-1">Terms & Conditions:</h4>
-              <div className="text-sm text-gray-700 whitespace-pre-wrap">
-                {terms}
-              </div>
+          {company && (
+            <div className="flex">
+              <span className="font-semibold text-gray-700 w-24">NAME :</span>
+              <span className="font-semibold text-gray-900">{(company.legal_name || company.name).toUpperCase()}</span>
             </div>
           )}
+          <div className="flex">
+            <span className="font-semibold text-gray-700 w-24">TYPE :</span>
+            <span className="font-semibold text-gray-900">{(company?.account_type || 'CURRENT ACCOUNT').toUpperCase()}</span>
+          </div>
+          {company?.account_number && (
+            <div className="flex">
+              <span className="font-semibold text-gray-700 w-24">A/C NUMBER :</span>
+              <span className="font-semibold text-gray-900">{company.account_number}</span>
+            </div>
+          )}
+          {company?.ifsc_code && (
+            <div className="flex">
+              <span className="font-semibold text-gray-700 w-24">IFSC :</span>
+              <span className="font-semibold text-gray-900">{company.ifsc_code}</span>
+            </div>
+          )}
+          {company?.bank_branch && (
+            <div className="flex">
+              <span className="font-semibold text-gray-700 w-24">BRANCH :</span>
+              <span className="font-semibold text-gray-900">{company.bank_branch.toUpperCase()}</span>
+            </div>
+          )}
+          {company?.upi_id && (
+            <div className="flex">
+              <span className="font-semibold text-gray-700 w-24">UPI ID :</span>
+              <span className="font-semibold text-gray-900">{company.upi_id}</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Terms & Conditions */}
+      {terms && (
+        <div className="pt-1">
+          <div className="font-bold text-gray-900 text-xs mb-1">Terms & Conditions</div>
+          <div className="text-[11px] text-gray-700 whitespace-pre-wrap leading-relaxed">
+            {terms}
+          </div>
         </div>
       )}
     </div>
   );
 }
+

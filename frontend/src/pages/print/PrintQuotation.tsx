@@ -42,6 +42,7 @@ export function PrintQuotation() {
           ...documentData,
           company: json.company,
           customer: json.customer || documentData.customer,
+          placeOfSupply: documentData.placeOfSupply || json.customer?.billing_state || json.customer?.state || json.company?.state || undefined,
           terms: documentData.terms || json.company?.quotation_terms_and_conditions || undefined
         };
         

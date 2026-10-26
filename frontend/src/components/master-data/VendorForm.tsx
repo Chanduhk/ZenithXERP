@@ -14,16 +14,13 @@ interface VendorFormProps {
 export function VendorForm({ initialData, onSubmit, onCancel, isLoading }: VendorFormProps) {
   const [formData, setFormData] = useState<Partial<Vendor>>({
     name: '',
-    display_name: '',
     vendor_code: '',
-    contact_person: '',
     alternate_mobile: '',
     vendor_type: 'supplier',
     gstin: '',
     pan: '',
     email: '',
     phone: '',
-    mobile: '',
     website: '',
     address_line1: '',
     address_line2: '',
@@ -108,11 +105,6 @@ export function VendorForm({ initialData, onSubmit, onCancel, isLoading }: Vendo
         </div>
 
         <div className="space-y-1">
-          <Label htmlFor="display_name">Display Name</Label>
-          <Input id="display_name" name="display_name" value={formData.display_name || ''} onChange={handleChange} />
-        </div>
-
-        <div className="space-y-1">
           <Label htmlFor="vendor_code">Vendor Code</Label>
           <Input id="vendor_code" name="vendor_code" value={formData.vendor_code || ''} onChange={handleChange} />
         </div>
@@ -148,18 +140,8 @@ export function VendorForm({ initialData, onSubmit, onCancel, isLoading }: Vendo
         </div>
 
         <div className="space-y-1">
-          <Label htmlFor="contact_person">Contact Person</Label>
-          <Input id="contact_person" name="contact_person" value={formData.contact_person || ''} onChange={handleChange} />
-        </div>
-
-        <div className="space-y-1">
           <Label htmlFor="email">Email</Label>
           <Input id="email" name="email" type="email" value={formData.email || ''} onChange={handleChange} />
-        </div>
-
-        <div className="space-y-1">
-          <Label htmlFor="mobile">Mobile</Label>
-          <Input id="mobile" name="mobile" value={formData.mobile || ''} onChange={handleChange} />
         </div>
 
         <div className="space-y-1">

@@ -81,7 +81,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="ZenithX ERP API",
-    version="1.0.0",
+    version="1.0.1",
     description="RESTful API boundary for ZenithX ERP",
     lifespan=lifespan
 )

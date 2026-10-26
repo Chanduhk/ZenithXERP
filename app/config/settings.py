@@ -60,7 +60,7 @@ class AppSettings:
 
     # ── Application ─────────────────────────────────────────────────────
     APP_NAME: str = "ZenithX ERP"
-    APP_VERSION: str = "1.0.0"
+    APP_VERSION: str = "1.0.1"
     ENVIRONMENT: str = "development"
 
     # ── Database ────────────────────────────────────────────────────────
@@ -139,7 +139,7 @@ class AppSettings:
         return cls(
             # Application
             APP_NAME=_env("APP_NAME", "ZenithX ERP"),
-            APP_VERSION=_env("APP_VERSION", "1.0.0"),
+            APP_VERSION=_env("APP_VERSION", "1.0.1"),
             ENVIRONMENT=_env("ENVIRONMENT", "development"),
             # Database
             DB_DRIVER=_env("DB_DRIVER", "sqlite"),

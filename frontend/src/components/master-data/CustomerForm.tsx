@@ -14,16 +14,13 @@ interface CustomerFormProps {
 export function CustomerForm({ initialData, onSubmit, onCancel, isLoading }: CustomerFormProps) {
   const [formData, setFormData] = useState<Partial<Customer>>({
     name: '',
-    display_name: '',
     customer_code: '',
-    contact_person: '',
     alternate_mobile: '',
     customer_type: 'business',
     gstin: '',
     pan: '',
     email: '',
     phone: '',
-    mobile: '',
     website: '',
     billing_address_line1: '',
     billing_address_line2: '',
@@ -120,11 +117,6 @@ export function CustomerForm({ initialData, onSubmit, onCancel, isLoading }: Cus
         </div>
 
         <div className="space-y-1">
-          <Label htmlFor="display_name">Display Name</Label>
-          <Input id="display_name" name="display_name" value={formData.display_name || ''} onChange={handleChange} />
-        </div>
-
-        <div className="space-y-1">
           <Label htmlFor="customer_code">Customer Code</Label>
           <Input id="customer_code" name="customer_code" value={formData.customer_code || ''} onChange={handleChange} />
         </div>
@@ -159,20 +151,10 @@ export function CustomerForm({ initialData, onSubmit, onCancel, isLoading }: Cus
         </div>
 
         <div className="space-y-1">
-          <Label htmlFor="contact_person">Contact Person</Label>
-          <Input id="contact_person" name="contact_person" value={formData.contact_person || ''} onChange={handleChange} />
-        </div>
-
-        <div className="space-y-1">
           <Label htmlFor="email">Email</Label>
           <Input id="email" name="email" type="email" value={formData.email || ''} onChange={handleChange} />
         </div>
-
-        <div className="space-y-1">
-          <Label htmlFor="mobile">Mobile</Label>
-          <Input id="mobile" name="mobile" value={formData.mobile || ''} onChange={handleChange} />
-        </div>
-
+        
         <div className="space-y-1">
           <Label htmlFor="alternate_mobile">Alternate Mobile</Label>
           <Input id="alternate_mobile" name="alternate_mobile" value={formData.alternate_mobile || ''} onChange={handleChange} />

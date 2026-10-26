@@ -21,7 +21,7 @@ export default function AboutPage() {
         <div className="w-full max-w-sm border-t border-gray-200 dark:border-slate-800 pt-6 space-y-4">
           <div className="flex justify-between items-center">
             <span className="text-sm font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500">Version</span>
-            <span className="text-sm font-medium text-gray-900 dark:text-white">1.0.0</span>
+            <span className="text-sm font-medium text-gray-900 dark:text-white">1.0.1</span>
           </div>
           <div className="flex justify-between items-center">
             <span className="text-sm font-medium text-gray-500 dark:text-gray-400 dark:text-gray-500">Build</span>

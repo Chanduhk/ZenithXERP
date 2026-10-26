@@ -1,6 +1,6 @@
 
 import type { DocumentData } from './types';
-import { formatCurrency } from './utils';
+import { formatNumber } from './utils';
 
 interface TotalsSectionProps {
   data: DocumentData;
@@ -8,72 +8,87 @@ interface TotalsSectionProps {
 
 export function TotalsSection({ data }: TotalsSectionProps) {
   return (
-    <div className="flex justify-end mb-6">
-      <div className="w-1/2 min-w-[300px]">
-        <div className="flex flex-col gap-2 text-sm text-gray-700">
-          
-          {/* Subtotal */}
-          <div className="flex justify-between py-1">
-            <span className="font-medium">Subtotal</span>
-            <span>{formatCurrency(data.subtotal)}</span>
-          </div>
+    <div className="w-full text-xs text-gray-800">
+      <table className="w-full border-collapse">
+        <tbody>
+          {/* Sub Total */}
+          <tr>
+            <td className="py-1 text-right font-medium text-gray-700 pr-3">Sub Total</td>
+            <td className="py-1 text-right font-semibold text-gray-900 w-28">
+              {formatNumber(data.subtotal)}
+            </td>
+          </tr>
 
           {/* Discount */}
           {data.discount > 0 && (
-            <div className="flex justify-between py-1 text-red-600">
-              <span className="font-medium">Discount</span>
-              <span>-{formatCurrency(data.discount)}</span>
-            </div>
+            <tr>
+              <td className="py-1 text-right font-medium text-gray-700 pr-3">Discount</td>
+              <td className="py-1 text-right font-semibold text-red-600">
+                (-) {formatNumber(data.discount)}
+              </td>
+            </tr>
           )}
 
-          {/* Taxable Amount */}
-          {data.taxableAmount !== undefined && (
-            <div className="flex justify-between py-1 border-t border-gray-100 mt-1 pt-2">
-              <span className="font-medium">Taxable Amount</span>
-              <span>{formatCurrency(data.taxableAmount)}</span>
-            </div>
+          {/* Taxable Amount (if different) */}
+          {data.taxableAmount !== undefined && data.taxableAmount > 0 && data.taxableAmount !== data.subtotal && (
+            <tr>
+              <td className="py-1 text-right font-medium text-gray-700 pr-3">Taxable Amount</td>
+              <td className="py-1 text-right font-semibold text-gray-900">
+                {formatNumber(data.taxableAmount)}
+              </td>
+            </tr>
           )}
 
-          {/* Taxes - Dynamically rendered if present */}
-          {(data.cgstTotal || 0) > 0 && (
-            <div className="flex justify-between py-1">
-              <span className="font-medium">CGST</span>
-              <span>{formatCurrency(data.cgstTotal)}</span>
-            </div>
-          )}
-          
-          {(data.sgstTotal || 0) > 0 && (
-            <div className="flex justify-between py-1">
-              <span className="font-medium">SGST</span>
-              <span>{formatCurrency(data.sgstTotal)}</span>
-            </div>
-          )}
-          
-          {(data.igstTotal || 0) > 0 && (
-            <div className="flex justify-between py-1">
-              <span className="font-medium">IGST</span>
-              <span>{formatCurrency(data.igstTotal)}</span>
-            </div>
+          {/* CGST */}
+          {Boolean(data.cgstTotal && data.cgstTotal > 0) && (
+            <tr>
+              <td className="py-1 text-right font-medium text-gray-700 pr-3">CGST</td>
+              <td className="py-1 text-right font-semibold text-gray-900">
+                {formatNumber(data.cgstTotal)}
+              </td>
+            </tr>
           )}
 
-          {/* Round Off */}
-          {(data.roundOff !== undefined && data.roundOff !== 0) && (
-            <div className="flex justify-between py-1">
-              <span className="font-medium">Round Off</span>
-              <span>{formatCurrency(data.roundOff)}</span>
-            </div>
+          {/* SGST */}
+          {Boolean(data.sgstTotal && data.sgstTotal > 0) && (
+            <tr>
+              <td className="py-1 text-right font-medium text-gray-700 pr-3">SGST</td>
+              <td className="py-1 text-right font-semibold text-gray-900">
+                {formatNumber(data.sgstTotal)}
+              </td>
+            </tr>
           )}
 
-          {/* Grand Total */}
-          <div className="flex justify-between py-3 border-t-2 border-gray-800 mt-2">
-            <span className="text-lg font-bold text-gray-900">Grand Total</span>
-            <span className="text-lg font-bold text-gray-900">
-              {formatCurrency(data.grandTotal)}
-            </span>
-          </div>
+          {/* IGST */}
+          {Boolean(data.igstTotal && data.igstTotal > 0) && (
+            <tr>
+              <td className="py-1 text-right font-medium text-gray-700 pr-3">IGST</td>
+              <td className="py-1 text-right font-semibold text-gray-900">
+                {formatNumber(data.igstTotal)}
+              </td>
+            </tr>
+          )}
 
-        </div>
-      </div>
+          {/* Rounding / Round Off */}
+          {data.roundOff !== undefined && data.roundOff !== 0 && (
+            <tr>
+              <td className="py-1 text-right font-medium text-gray-700 pr-3">Rounding</td>
+              <td className="py-1 text-right font-semibold text-gray-900">
+                {data.roundOff > 0 ? `+${formatNumber(data.roundOff)}` : formatNumber(data.roundOff)}
+              </td>
+            </tr>
+          )}
+
+          {/* Total */}
+          <tr className="border-t border-b border-gray-400 font-bold">
+            <td className="py-1.5 text-right text-xs font-bold text-gray-900 pr-3">Total</td>
+            <td className="py-1.5 text-right text-sm font-extrabold text-gray-900">
+              ₹{formatNumber(data.grandTotal)}
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   );
 }
+

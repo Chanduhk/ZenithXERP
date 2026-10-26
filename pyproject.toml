@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "zenithx-erp"
-version = "1.0.0"
+version = "1.0.1"
 description = "Commercial-grade ERP desktop application for Indian SMEs"
 readme = "README.md"
 license = {text = "Proprietary"}

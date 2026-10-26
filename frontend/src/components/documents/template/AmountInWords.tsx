@@ -7,17 +7,20 @@ interface AmountInWordsProps {
 }
 
 export function AmountInWords({ amountInWords, grandTotal }: AmountInWordsProps) {
-  // If the backend provided amount in words, use it, otherwise generate it on the fly
-  const words = amountInWords || numberToWords(grandTotal || 0);
+  let words = amountInWords || numberToWords(grandTotal || 0);
+  if (amountInWords && !amountInWords.toLowerCase().startsWith('indian rupee')) {
+    words = `Indian Rupee ${amountInWords}`;
+  }
 
   return (
-    <div className="mb-6">
-      <div className="text-sm font-semibold text-gray-800">
-        Amount in Words:
+    <div className="mb-2.5">
+      <div className="text-xs font-bold text-gray-900">
+        Total In Words
       </div>
-      <div className="text-sm text-gray-700 italic mt-1 capitalize">
+      <div className="text-xs text-gray-800 font-medium italic mt-0.5 leading-tight">
         {words}
       </div>
     </div>
   );
 }
+
