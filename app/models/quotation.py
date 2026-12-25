@@ -41,6 +41,7 @@ class Quotation(BaseEntity):
     )
     
     document_number: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    original_document_number: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     
     status: Mapped[QuotationStatus] = mapped_column(
         SQLEnum(QuotationStatus), 

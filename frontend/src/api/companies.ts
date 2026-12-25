@@ -1,5 +1,11 @@
 import { apiClient } from './client';
-import type { Company } from '@/types/company';
+import type {
+  Company,
+  NumberingPreviewRequest,
+  NumberingPreviewResponse,
+  NumberingApplyRequest,
+  NumberingApplyResponse,
+} from '@/types/company';
 
 export const companiesApi = {
   getCompanies: async (): Promise<Company[]> => {
@@ -22,5 +28,25 @@ export const companiesApi = {
     formData.append('file', file);
     const response = await apiClient.post<Company>(`/companies/${id}/logo`, formData);
     return response.data;
-  }
+  },
+  previewNumberingConversion: async (
+    companyId: string,
+    payload: NumberingPreviewRequest
+  ): Promise<NumberingPreviewResponse> => {
+    const response = await apiClient.post<NumberingPreviewResponse>(
+      `/companies/${companyId}/numbering/preview`,
+      payload
+    );
+    return response.data;
+  },
+  applyNumberingConversion: async (
+    companyId: string,
+    payload: NumberingApplyRequest
+  ): Promise<NumberingApplyResponse> => {
+    const response = await apiClient.post<NumberingApplyResponse>(
+      `/companies/${companyId}/numbering/apply`,
+      payload
+    );
+    return response.data;
+  },
 };

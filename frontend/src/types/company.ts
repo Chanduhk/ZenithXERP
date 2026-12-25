@@ -39,4 +39,59 @@ export interface Company {
   alternate_website?: string | null;
   invoice_prefix?: string | null;
   quotation_prefix?: string | null;
+  invoice_number_format?: string | null;
+  quotation_number_format?: string | null;
+}
+
+export interface NumberingPreviewItem {
+  id: string;
+  current_number: string;
+  proposed_number?: string | null;
+  document_date?: string | null;
+  financial_year?: string | null;
+  sequence?: number | null;
+  status: string;
+  is_draft: boolean;
+  can_convert: boolean;
+  reason?: string | null;
+}
+
+export interface NumberingPreviewResponse {
+  document_type: 'invoice' | 'quotation';
+  target_format: string;
+  target_prefix: string;
+  total_count: number;
+  draft_count: number;
+  issued_count: number;
+  unconvertible_count: number;
+  has_conflicts: boolean;
+  conflict_messages: string[];
+  items: NumberingPreviewItem[];
+}
+
+export interface NumberingPreviewRequest {
+  document_type: 'invoice' | 'quotation';
+  target_format: string;
+  target_prefix?: string | null;
+  scope?: 'all' | 'drafts_only';
+}
+
+export interface NumberingApplyRequest {
+  document_type: 'invoice' | 'quotation';
+  target_format: string;
+  target_prefix?: string | null;
+  scope?: 'all' | 'drafts_only';
+  include_issued: boolean;
+  confirm: boolean;
+}
+
+export interface NumberingApplyResponse {
+  success: boolean;
+  document_type: string;
+  format_applied: string;
+  prefix_applied: string;
+  converted_count: number;
+  skipped_count: number;
+  next_sequence: number;
+  message: string;
 }

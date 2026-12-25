@@ -1,5 +1,16 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 from typing import Optional
+
+from app.utils.document_number import DocumentNumberFormat
+
+
+def _validate_doc_number_format(value: Optional[str]) -> Optional[str]:
+    if value is None:
+        return None
+    if not DocumentNumberFormat.is_valid(value):
+        valid = ", ".join(m.value for m in DocumentNumberFormat)
+        raise ValueError(f"Invalid document number format '{value}'. Must be one of: {valid}")
+    return value
 
 class CompanyResponse(BaseModel):
     id: str
@@ -34,6 +45,8 @@ class CompanyResponse(BaseModel):
     financial_year_start: Optional[str] = None
     invoice_prefix: Optional[str] = None
     quotation_prefix: Optional[str] = None
+    invoice_number_format: Optional[str] = "PREFIX_SEQ_FY_SHORT"
+    quotation_number_format: Optional[str] = "PREFIX_SEQ_FY_SHORT"
     brand_name: Optional[str] = None
     tagline: Optional[str] = None
     authorized_signatory: Optional[str] = None
@@ -77,12 +90,19 @@ class CompanyCreate(BaseModel):
     financial_year_start: Optional[str] = "April"
     invoice_prefix: Optional[str] = "INV"
     quotation_prefix: Optional[str] = "QTN"
+    invoice_number_format: Optional[str] = "PREFIX_SEQ_FY_SHORT"
+    quotation_number_format: Optional[str] = "PREFIX_SEQ_FY_SHORT"
     brand_name: Optional[str] = None
     tagline: Optional[str] = None
     authorized_signatory: Optional[str] = None
     invoice_terms_and_conditions: Optional[str] = None
     quotation_terms_and_conditions: Optional[str] = None
     thank_you_message: Optional[str] = None
+
+    @field_validator("invoice_number_format", "quotation_number_format")
+    @classmethod
+    def validate_number_format(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_doc_number_format(v)
 
 class CompanyUpdate(BaseModel):
     name: Optional[str] = None
@@ -116,9 +136,16 @@ class CompanyUpdate(BaseModel):
     financial_year_start: Optional[str] = None
     invoice_prefix: Optional[str] = None
     quotation_prefix: Optional[str] = None
+    invoice_number_format: Optional[str] = None
+    quotation_number_format: Optional[str] = None
     brand_name: Optional[str] = None
     tagline: Optional[str] = None
     authorized_signatory: Optional[str] = None
     invoice_terms_and_conditions: Optional[str] = None
     quotation_terms_and_conditions: Optional[str] = None
     thank_you_message: Optional[str] = None
+
+    @field_validator("invoice_number_format", "quotation_number_format")
+    @classmethod
+    def validate_number_format(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_doc_number_format(v)

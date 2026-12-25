@@ -103,8 +103,12 @@ class InvoiceService:
         invoice_number = data.get("invoice_number")
         if not invoice_number:
             prefix = company.invoice_prefix or "INV"
-            seq = self._repo.get_next_sequence(company_id, prefix)
-            invoice_number = self._gst_service.generate_invoice_number(prefix, sequence=seq)
+            doc_date = data.get("invoice_date") or date.today()
+            seq = self._repo.get_next_sequence(company_id, prefix, doc_date=doc_date)
+            fmt_id = getattr(company, "invoice_number_format", None) or "PREFIX_SEQ_FY_SHORT"
+            invoice_number = self._gst_service.generate_invoice_number(
+                prefix, sequence=seq, format_id=fmt_id, doc_date=doc_date
+            )
 
         # Determine if inter-state
         seller_gstin = company.gstin

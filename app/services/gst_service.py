@@ -245,26 +245,29 @@ class GSTService:
     def generate_invoice_number(
         company_prefix: str,
         fiscal_year: Optional[str] = None,
-        sequence: int = 1
+        sequence: int = 1,
+        format_id: Optional[str] = None,
+        doc_date: Optional[date] = None,
     ) -> str:
         """
-        Generate auto-incremented invoice number with fiscal year prefix.
-        Format: VIN/2026-27/001
+        Generate auto-incremented invoice number using the configured document numbering format.
+        Default format: PREFIX/SEQUENCE/SHORT_FY (e.g. INVO/0001/26-27).
 
         Args:
-            company_prefix: Short company code (e.g., "VIN")
-            fiscal_year: Fiscal year string (e.g., "2026-27"). Auto-computed if None.
+            company_prefix: Short company code (e.g., "INVO", "VIN")
+            fiscal_year: Fiscal year string (e.g., "2026-27" or "26-27"). Auto-computed if None.
             sequence: Sequential number.
+            format_id: Format identifier (DocumentNumberFormat enum or str).
+            doc_date: Document date for financial year calculation.
         """
-        if not fiscal_year:
-            today = date.today()
-            if today.month >= 4:  # April onwards = current FY
-                fy_start = today.year
-            else:
-                fy_start = today.year - 1
-            fiscal_year = f"{fy_start}-{str(fy_start + 1)[-2:]}"
-
-        return f"{company_prefix}/{fiscal_year}/{str(sequence).zfill(3)}"
+        from app.utils.document_number import format_document_number
+        return format_document_number(
+            prefix=company_prefix,
+            sequence=sequence,
+            format_id=format_id,
+            doc_date=doc_date,
+            fiscal_year=fiscal_year,
+        )
 
     @staticmethod
     def round_off_amount(amount: float) -> Tuple[float, float]:

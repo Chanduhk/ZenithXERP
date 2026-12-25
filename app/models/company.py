@@ -105,6 +105,12 @@ class Company(BaseEntity):
     purchase_order_prefix: Mapped[str] = mapped_column(
         String(20), nullable=False, default="PO",
     )
+    invoice_number_format: Mapped[str] = mapped_column(
+        String(50), nullable=False, default="PREFIX_SEQ_FY_SHORT", server_default="PREFIX_SEQ_FY_SHORT",
+    )
+    quotation_number_format: Mapped[str] = mapped_column(
+        String(50), nullable=False, default="PREFIX_SEQ_FY_SHORT", server_default="PREFIX_SEQ_FY_SHORT",
+    )
     tax_settings: Mapped[Optional[str]] = mapped_column(
         Text, nullable=True,
         comment="JSON: {gst_registered: bool, composition_scheme: bool, ...}",

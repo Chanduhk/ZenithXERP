@@ -5,7 +5,7 @@ ZenithX ERP — Invoice Repository
 from typing import List, Optional
 from datetime import date
 from sqlalchemy.orm import Session, selectinload
-from sqlalchemy import select, func
+from sqlalchemy import select, func, or_
 
 from app.models.invoice import Invoice, InvoiceStatus, InvoiceType
 from app.repositories.base_repository import BaseRepository
@@ -95,37 +95,60 @@ class InvoiceRepository(BaseRepository[Invoice]):
             "total_pages": max(1, (total + per_page - 1) // per_page),
         }
 
-    def get_next_sequence(self, company_id: str, prefix: str) -> int:
+    def get_next_sequence(self, company_id: str, prefix: str, doc_date: Optional[date | str] = None) -> int:
         """Get the next invoice sequence number for auto-numbering.
 
         Queries invoices matching the prefix specifically for the given
         company_id to ensure that each company has its own isolated sequence.
+        Supports sequence continuity across all 5 supported formats and legacy formats.
         """
+        from app.utils.document_number import calculate_next_sequence, resolve_financial_years
+
+        # Extract base prefix and optional target FY if prefix was passed like "INV/2026-27"
+        if "/" in prefix:
+            parts = prefix.split("/")
+            base_prefix = parts[0]
+            target_fy = parts[1] if len(parts) > 1 else None
+        else:
+            base_prefix = prefix
+            target_fy = None
+
         invoices = self._session.execute(
             select(Invoice.invoice_number).where(
                 Invoice.company_id == company_id,
-                Invoice.invoice_number.like(f"{prefix}/%")
+                or_(
+                    Invoice.invoice_number.like(f"{base_prefix}/%"),
+                    Invoice.invoice_number.like(f"{base_prefix}-%"),
+                    Invoice.invoice_number.like(f"{base_prefix}_%"),
+                )
             )
         ).scalars().all()
 
-        max_seq = 0
-        for num in invoices:
-            parts = num.split('/')
-            if len(parts) >= 3:
-                try:
-                    seq = int(parts[-1])
-                    if seq > max_seq:
-                        max_seq = seq
-                except ValueError:
-                    pass
+        if target_fy:
+            if len(target_fy) == 5 and "-" in target_fy:
+                tfy_short = target_fy
+                tfy_full = f"20{target_fy}"
+            else:
+                tfy_full = target_fy
+                tfy_short = f"{target_fy[:4][-2:]}-{target_fy[-2:]}"
+        else:
+            tfy_full, tfy_short = resolve_financial_years(doc_date)
+
+        next_seq = calculate_next_sequence(
+            existing_numbers=invoices,
+            prefix=base_prefix,
+            target_fy_full=tfy_full,
+            target_fy_short=tfy_short,
+            doc_date=doc_date,
+        )
 
         import logging
         _log = logging.getLogger("app.repositories.invoice")
         _log.info(
             "INVOICE SEQUENCE FORENSIC | company_id=%s | prefix=%s | "
-            "existing_numbers=%s | max_sequence=%d | next_sequence=%d",
-            company_id, prefix, invoices, max_seq, max_seq + 1,
+            "existing_numbers=%s | next_sequence=%d",
+            company_id, prefix, invoices, next_seq,
         )
-        return max_seq + 1
+        return next_seq
 
 

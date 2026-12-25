@@ -86,6 +86,9 @@ class Invoice(BaseEntity):
     invoice_number: Mapped[str] = mapped_column(
         String(50), nullable=False, index=True
     )
+    original_document_number: Mapped[Optional[str]] = mapped_column(
+        String(100), nullable=True
+    )
     invoice_type: Mapped[InvoiceType] = mapped_column(
         SQLEnum(InvoiceType), default=InvoiceType.TAX_INVOICE, nullable=False, index=True
     )

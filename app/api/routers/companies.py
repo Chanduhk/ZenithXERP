@@ -155,3 +155,55 @@ def get_company_logo(
         raise HTTPException(status_code=404, detail="Logo not found")
         
     return FileResponse(company.logo_path)
+
+
+from app.api.schemas.document_numbering import (
+    NumberingPreviewRequest,
+    NumberingPreviewResponse,
+    NumberingApplyRequest,
+    NumberingApplyResponse,
+)
+from app.services.document_numbering_service import DocumentNumberingService
+
+
+@router.post("/{company_id}/numbering/preview", response_model=NumberingPreviewResponse)
+def preview_document_numbering(
+    company_id: str,
+    payload: NumberingPreviewRequest,
+    api_user: Annotated[ApiUser, Depends(get_current_api_user)],
+    container: Annotated[DIContainer, Depends(get_container)],
+):
+    """Simulate and preview document numbering format conversion for existing documents."""
+    api_user_repo = container.resolve(ApiUserRepository)
+    if not api_user_repo.has_company_access(api_user.id, company_id):
+        raise HTTPException(status_code=403, detail="Not authorized to access this company")
+
+    from app.repositories.company_repository import CompanyRepository
+    session = container.resolve(CompanyRepository)._session
+    service = DocumentNumberingService(session)
+    try:
+        return service.preview_conversion(company_id, payload)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/{company_id}/numbering/apply", response_model=NumberingApplyResponse)
+def apply_document_numbering(
+    company_id: str,
+    payload: NumberingApplyRequest,
+    api_user: Annotated[ApiUser, Depends(get_current_api_user)],
+    container: Annotated[DIContainer, Depends(get_container)],
+):
+    """Atomically apply document numbering format conversion to existing documents."""
+    api_user_repo = container.resolve(ApiUserRepository)
+    if not api_user_repo.has_company_access(api_user.id, company_id):
+        raise HTTPException(status_code=403, detail="Not authorized to access this company")
+
+    from app.repositories.company_repository import CompanyRepository
+    session = container.resolve(CompanyRepository)._session
+    service = DocumentNumberingService(session)
+    try:
+        return service.apply_conversion(company_id, payload, user_id=api_user.id)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+

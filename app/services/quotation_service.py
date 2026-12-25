@@ -39,7 +39,7 @@ class QuotationService:
         """Create a new Quotation/Estimate."""
         doc_number = data.get("document_number")
         if not doc_number:
-            doc_number = self._next_document_number(company_id)
+            doc_number = self._next_document_number(company_id, data.get("document_date"))
             data = dict(data)
             data["document_number"] = doc_number
 
@@ -358,22 +358,32 @@ class QuotationService:
             room.line_items.append(item)
         quotation.rooms.append(room)
 
-    def _next_document_number(self, company_id: str) -> str:
+    def _next_document_number(self, company_id: str, doc_date: Optional[date] = None) -> str:
         from app.models.company import Company
+        from app.utils.document_number import (
+            calculate_next_sequence,
+            format_document_number,
+            resolve_financial_years,
+        )
+
         company = self._project_repo._session.query(Company).filter_by(id=company_id).first()
         prefix = company.quotation_prefix if company and company.quotation_prefix else "QTN"
-        
+        fmt_id = getattr(company, "quotation_number_format", None) or "PREFIX_SEQ_FY_SHORT"
+
         quotations = self._repo.get_quotations(company_id)
-        max_seq = 0
-        for q in quotations:
-            if q.document_number.startswith(f"{prefix}/"):
-                parts = q.document_number.split('/')
-                if len(parts) >= 3:
-                    try:
-                        seq = int(parts[-1])
-                        if seq > max_seq:
-                            max_seq = seq
-                    except ValueError:
-                        pass
-                        
-        return f"{prefix}/{date.today().year}/{max_seq + 1:04d}"
+        existing_numbers = [q.document_number for q in quotations if q.document_number]
+
+        fy_full, fy_short = resolve_financial_years(doc_date)
+        next_seq = calculate_next_sequence(
+            existing_numbers=existing_numbers,
+            prefix=prefix,
+            target_fy_full=fy_full,
+            target_fy_short=fy_short,
+        )
+
+        return format_document_number(
+            prefix=prefix,
+            sequence=next_seq,
+            format_id=fmt_id,
+            doc_date=doc_date,
+        )
